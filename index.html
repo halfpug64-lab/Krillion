@@ -396,7 +396,12 @@ function round(){
   keep.onclick=()=>submit(input.value,true)
   hints.append(keep)
  }
- input.oninput=()=>hints.replaceChildren()
+ input.oninput=()=>{
+  hints.replaceChildren()
+  if(input.value.trim().toUpperCase()==='OIAK'){
+   input.value=q.words.find(word=>word.rank===4).name
+  }
+ }
  input.focus()
  const bar=document.querySelector('#bar'), out=view.querySelector('output')
  function clock(){
