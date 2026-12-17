@@ -60,6 +60,8 @@ section button:not(.secondary),dialog button{background:linear-gradient(#ffe686,
 #bar{transition:transform .1s linear}
 output.low{color:#ff8883;animation:shine .5s infinite alternate}
 #wind{color:#90ffed}
+#suggest{font-size:14px;color:#ffd18c;margin:10px 0;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+#suggest button{font-size:12px;padding:7px;width:auto;margin:0;text-transform:none;letter-spacing:0}
 .meter{display:flex;gap:6px;margin:16px 0}
 .meter i{height:7px;flex:1;border-radius:6px;background:#100c24}
 .meter .hit{background:#74ebd7;box-shadow:0 0 10px #68dfcb66}
@@ -93,45 +95,61 @@ output.low{color:#ff8883;animation:shine .5s infinite alternate}
 <div id="fx" aria-hidden="true"></div><main><section aria-live="polite"></section></main>
 <dialog><h2>Catch a tailwind</h2>
 <p>Give one answer to each of six prompts. You have 20 seconds per round. The clock keeps running while this window is open.</p>
-<p>Familiar answers lift you 100 m. Unusual ones earn 250 m. A hidden gem earns 500 m. Ranks are handpicked.</p>
+<p>Familiar answers lift you 100 m. Unusual ones earn 250 m. A hidden gem earns 500 m. Ranks are handpicked. Type two letters for suggestions. If a word is missing, try another before time runs out.</p>
 <p>Once per flight, use a tailwind to double a round before you answer. Aim for 3,500 m!</p>
 <p>Daily flights reset at midnight UTC. Progress saves in this browser. Practice as often as you like.</p>
 <form method="dialog"><button>Got it</button></form></dialog>
 <script>
 // Each line contains a prompt and three rarity bands. Slashes separate aliases.
 const bank = `
-Name a planet in our solar system|earth mars jupiter saturn|venus mercury|uranus neptune
-Name a US state starting with M|michigan montana massachusetts|minnesota mississippi missouri|maine maryland
-Name a chess piece|king queen pawn|rook/castle knight/horse|bishop
-Name a sign of the Western zodiac|leo cancer scorpio gemini|aries taurus libra virgo|capricorn sagittarius aquarius pisces
-Name a country bordering Germany by land|france poland austria|switzerland netherlands/the-netherlands/holland belgium|luxembourg denmark czechia/czech-republic/the-czech-republic
-Name a chemical element starting with C|carbon calcium copper chlorine|cobalt chromium cesium/caesium cadmium|cerium californium curium copernicium
-Name a Canadian province|ontario quebec british-columbia/bc|alberta manitoba nova-scotia|new-brunswick newfoundland-and-labrador/newfoundland prince-edward-island/pei saskatchewan
-Name a month with 31 days|january december july|march august|october may
-Name a US state on the Pacific Ocean|california hawaii|washington/washington-state oregon|alaska
-Name a country in South America|brazil argentina chile peru|colombia ecuador venezuela bolivia|paraguay uruguay suriname guyana
-Name a noble gas|helium neon|argon xenon|krypton radon oganesson
-Name a bone in the arm or leg (exclude hands, feet, hips and shoulders)|femur/thighbone humerus tibia/shinbone|radius ulna fibula|patella/kneecap
-Name a Great Lake of North America|superior/lake-superior michigan/lake-michigan|erie/lake-erie ontario/lake-ontario|huron/lake-huron
-Name a country starting with J or K in English|japan jamaica kenya|jordan kazakhstan kuwait|kiribati kyrgyzstan kosovo
-Name a country that borders China by land|india russia mongolia|nepal pakistan vietnam north-korea/dprk afghanistan|laos myanmar/burma kazakhstan kyrgyzstan tajikistan bhutan
-Name a US state starting with N|new-york/new-york-state new-jersey nevada|north-carolina new-mexico|north-dakota nebraska new-hampshire
-Name one of Jupiter’s four Galilean moons|europa io|ganymede|callisto
-Name a permanent member of the UN Security Council|united-states/usa/us/america/the-united-states/united-states-of-america china|russia/russian-federation united-kingdom/uk/britain/great-britain/the-united-kingdom|france
-Name a chemical element starting with S|silver sodium sulfur/sulphur silicon|selenium scandium strontium|samarium seaborgium
-Name an International Standard ballroom dance|waltz tango|foxtrot/slow-foxtrot|quickstep viennese-waltz
-Name a country on the island of Great Britain|england|scotland|wales
-Name a country with a land border with Brazil|argentina peru colombia|uruguay paraguay bolivia venezuela|guyana suriname france/french-guiana
-Name one of the seven SI base units|meter/metre/m kilogram/kg second/s|ampere/amp/a kelvin/k|mole/mol candela/cd
-Name one of Newton’s seven rainbow colors|red blue green|yellow orange violet|indigo
+Name a pizza topping|cheese mozzarella pepperoni sausage mushrooms tomato/tomatoes ham pineapple bacon chicken peppers onions olives|basil spinach beef meatballs garlic jalapenos salami corn broccoli anchovies shrimp bbq-chicken pepper feta extra-cheese black-olives green-peppers bell-peppers red-onion parmesan oregano sauce tomato-sauce|roasted-garlic burrata prosciutto capers figs pear honey hot-honey goat-cheese artichoke artichoke-hearts egg arugula rocket eggplant zucchini pesto ricotta truffle potato pickles sun-dried-tomatoes
+Name an animal people keep as a pet|dog/puppy/puppies cat/kitten fish goldfish hamster rabbit/bunny bird parrot guinea-pig turtle|snake lizard gecko mouse/mice rat horse pig duck chicken frog ferret tortoise hedgehog cockatiel budgie/parakeet chinchilla gerbil pony spider betta/betta-fish|tarantula axolotl chameleon iguana crab hermit-crab sugar-glider snail shrimp bearded-dragon ball-python leopard-gecko stick-insect scorpion millipede salamander newt canary finch cockatoo macaw koi lobster goat
+Name something you pack for a vacation|clothes shirt/t-shirt pants shorts socks underwear shoes toothbrush toothpaste phone charger/phone-charger swimsuit/bathing-suit money wallet passport sunscreen|hat sunglasses towel book jacket hoodie sweater dress jeans sandals flip-flops water water-bottle snacks camera headphones earbuds shampoo soap brush hairbrush comb deodorant makeup pajamas luggage suitcase bag backpack laptop keys ticket medicine/medication|adapter/travel-adapter power-bank earplugs neck-pillow pillow blanket eye-mask sewing-kit plug first-aid-kit umbrella raincoat bug-spray insect-repellent goggles lip-balm razor conditioner floss perfume journal map cards pen bandages binoculars tripod laundry-bag watch id visa cash belt swimsuit-cover-up
+Name an ice cream flavor|chocolate vanilla strawberry mint mint-chip/mint-chocolate-chip/mint-choc-chip cookies-and-cream/cookies-n-cream/oreo cookie-dough/chocolate-chip-cookie-dough chocolate-chip|pistachio rocky-road coffee caramel salted-caramel butter-pecan mango raspberry banana lemon peanut-butter bubblegum cotton-candy birthday-cake neapolitan blueberry cherry coconut fudge chocolate-fudge brownie cheesecake peach orange|black-sesame green-tea matcha rum-raisin lavender honey ube taro dulce-de-leche maple maple-walnut hazelnut almond watermelon lime pumpkin pumpkin-spice dragon-fruit pineapple red-velvet black-cherry butterscotch passion-fruit moose-tracks cinnamon key-lime-pie strawberry-cheesecake cake-batter
+Name a fruit|apple banana orange grape strawberry/strawberries watermelon pear pineapple mango peach cherry lemon|kiwi/kiwifruit lime plum blueberry/blueberries raspberry/raspberries blackberry/blackberries grapefruit melon cantaloupe avocado coconut tomato pomegranate papaya apricot tangerine mandarin cranberry dragon-fruit passion-fruit|guava lychee durian persimmon fig date star-fruit/carambola jackfruit rambutan kumquat nectarine honeydew/honeydew-melon plantain quince mulberry gooseberry elderberry currant blackcurrant prune raisin clementine pomelo tamarind acai breadfruit longan mangosteen boysenberry yuzu soursop
+Name something you see at the beach|sand water ocean sea waves beach-ball ball umbrella towel sun shell/seashell people swimsuit fish|crab sandcastle seagull/gull bird sunglasses sunscreen surfboard surfer palm-tree boat rock seaweed shark dolphin lifeguard chair/beach-chair flip-flops hat bucket shovel jellyfish starfish dog clouds|driftwood sand-dollar hermit-crab pelican kite pier lighthouse dune/sand-dune boardwalk coral tide-pool buoy cooler picnic snorkel goggles footprints seal whale clam oyster lobster sandpiper sea-urchin sea-glass volleyball volleyball-net lifeguard-tower sailboat jet-ski sunscreen-bottle trash
+Name something found in a classroom|desk chair teacher student pencil pen paper book whiteboard board chalkboard/blackboard table backpack|marker eraser ruler notebook computer laptop clock map flag window door chalk scissors glue crayon poster textbook binder folder school-bag sharpener/pencil-sharpener board-eraser calculator class-pet|globe stapler tape projector highlighter compass protractor dictionary thesaurus bookshelf cubby trash-can/bin apple bell smartboard skeleton plant fish-tank bulletin-board paperclip rubber-band sticky-notes pushpin sink hand-sanitizer tissue-box lunchbox pencil-case worksheet grade homework test
+Name a way to get around|car bus bike/bicycle walk/walking train plane/airplane/aeroplane boat run/running taxi/cab truck motorcycle/motorbike|scooter skateboard roller-skates horse subway/metro/underground tram van ship helicopter ferry swim/swimming ride uber jog/jogging rollerblades ski/skis sled wheelchair jet|unicycle canoe kayak gondola hot-air-balloon/balloon blimp airship sailboat yacht jet-ski surfboard snowboard segway rickshaw tuk-tuk camel donkey carriage pogo-stick electric-skateboard hoverboard monorail cable-car dog-sled snowmobile parachute rocket spaceship submarine golf-cart tractor tricycle skateboard-longboard/longboard crawl/crawling skip/skipping hop/hopping
+Name a breakfast food|eggs toast cereal pancakes bacon waffles sausage bread milk oatmeal/porridge fruit yogurt/yoghurt|bagel muffin omelet/omelette butter ham jam granola croissant french-toast hash-browns potatoes banana apple cheese sandwich avocado avocado-toast scrambled-eggs fried-eggs coffee orange-juice berries|burrito/breakfast-burrito grits biscuits english-muffin smoked-salmon salmon beans baked-beans rice congee dumplings crepe scone quiche frittata muesli cinnamon-roll donut/doughnut pastries/pastry peanut-butter honey maple-syrup oatmeal-bar smoothie boiled-egg poached-egg eggs-benedict breakfast-sandwich tomatoes mushrooms black-pudding tofu
+Name a musical instrument|guitar piano drums/drum-kit/drum-set violin flute trumpet saxophone/sax bass/bass-guitar keyboard|cello clarinet tuba harp harmonica electric-guitar ukulele trombone recorder triangle cymbals tambourine banjo accordion xylophone maracas bongos acoustic-guitar|viola oboe bassoon french-horn mandolin bagpipes sitar didgeridoo glockenspiel marimba double-bass/upright-bass organ synthesizer/synth pan-flute gong kazoo theremin piccolo timpani steel-drum lute harpsichord cowbell conga djembe cornet harmonium fiddle lyre bass-drum snare-drum
+Name something in a fridge|milk eggs cheese butter water juice orange-juice ketchup fruit vegetables food yogurt/yoghurt soda/pop|leftovers meat chicken ham bread mayo/mayonnaise mustard lettuce tomato apple carrot beer wine pickles cucumber grapes chocolate onion strawberries ice cream ice-cream bacon fish sauce jam jelly cake pizza lemonade cola|olives hot-sauce salad-dressing ranch sour-cream hummus tofu salsa spinach broccoli cream-cheese celery mushrooms watermelon peppers soy-sauce whipped-cream maple-syrup oat-milk almond-milk salmon shrimp steak beef sausage cabbage kale garlic ginger kombucha sparkling-water lemon lime pudding salad dough kimchi parmesan mozzarella relish light light-bulb shelf magnet
+Name an animal that lives in water|fish shark whale dolphin octopus crab turtle/sea-turtle jellyfish starfish|seal squid lobster shrimp seahorse sea-lion penguin stingray eel goldfish salmon tuna clownfish orca/killer-whale pufferfish frog crocodile alligator otter sea-otter coral clam oyster|narwhal beluga blue-whale humpback-whale sperm-whale great-white-shark hammerhead-shark whale-shark manta-ray swordfish marlin anglerfish krill plankton sea-cucumber sea-urchin manatee dugong axolotl walrus nautilus cuttlefish flounder cod bass trout carp koi sardine anchovy snail mussel prawn giant-squid jelly sea-snake sea-sponge sponge ray barracuda piranha platypus hippo hippopotamus
+Name a sport that uses a ball|football soccer basketball baseball tennis golf volleyball american-football|rugby cricket softball table-tennis/ping-pong handball bowling dodgeball kickball lacrosse water-polo pool billiards|squash racquetball pickleball bocce croquet polo field-hockey snooker padel tetherball futsal netball rounders four-square beach-volleyball floorball hurling gaelic-football cycle-ball speedball spikeball lawn-bowls bowls
+Name something you wear on your head|hat cap baseball-cap helmet beanie headphones glasses sunglasses|crown headband bandana wig scarf hood hair-clip earmuffs tiara mask bow ribbon goggles hair-tie hairband cowboy-hat sun-hat|beret fedora turban hijab veil bonnet top-hat bucket-hat sombrero snapback hard-hat shower-cap swim-cap party-hat graduation-cap/mortarboard fez fascinator visor wreath flower-crown bobby-pin headscarf balaclava ski-mask headset earmuff hairnet bowler-hat chef-hat motorcycle-helmet bike-helmet
+Name a vegetable|carrot broccoli potato/potatoes lettuce tomato/tomatoes cucumber peas corn onion spinach pepper bell-pepper|celery cauliflower cabbage green-beans beans asparagus mushroom sweet-potato pumpkin kale zucchini/courgette squash eggplant/aubergine garlic beet/beetroot radish avocado|turnip parsnip leek brussels-sprouts artichoke bok-choy okra chard/swiss-chard arugula/rocket fennel rutabaga daikon shallot scallion/green-onion watercress yam bamboo-shoots bean-sprouts collard-greens butternut-squash jalapeno chili/chilli red-pepper snap-peas snow-peas rhubarb endive kohlrabi
+Name something that can fly|bird plane/airplane/aeroplane helicopter fly butterfly bee bat eagle kite mosquito|drone balloon hot-air-balloon rocket jet parrot seagull pigeon owl wasp bug insect duck goose hawk hummingbird sparrow moth dragonfly superhero superman spaceship|blimp airship glider hang-glider frisbee paper-airplane/paper-plane boomerang falcon crow raven swan robin flamingo toucan vulture pelican peacock chicken ladybug/ladybird beetle hornet firefly bumblebee flying-fish dragon fairy angel phoenix pegasus witch pterodactyl condor albatross woodpecker crane space-shuttle ufo
+Name a dessert|cake ice-cream cookies pie chocolate brownies cupcakes pudding cheesecake|donut/doughnut candy apple-pie chocolate-cake mousse tart muffin jelly/jello sundae milkshake pancakes waffles macarons ice-cream-sandwich banana-split fudge fruit|tiramisu creme-brulee baklava flan panna-cotta eclair churros gelato sorbet mochi profiteroles pavlova trifle cobbler cannoli souffle crepes bread-pudding rice-pudding pumpkin-pie key-lime-pie carrot-cake lemon-bars cinnamon-rolls shortcake macaroon chocolate-mousse custard smores popsicle cheesecake-bites
+Name something you can drink|water milk juice soda/pop coffee tea orange-juice lemonade coke/coca-cola beer wine|hot-chocolate/hot-cocoa chocolate-milk apple-juice iced-tea iced-coffee sprite pepsi cola milkshake smoothie energy-drink champagne liquor alcohol vodka whiskey/whisky punch sparkling-water|matcha boba/bubble-tea kombucha espresso latte cappuccino mocha chai coconut-water oat-milk soy-milk almond-milk cranberry-juice grape-juice pineapple-juice root-beer ginger-ale ginger-beer sports-drink gatorade red-bull cider rum tequila gin cocktail mocktail broth soup eggnog kefir tonic-water seltzer horchata mango-juice fruit-punch mountain-dew dr-pepper fanta watermelon-juice
+Name something at a birthday party|cake birthday-cake balloons gifts/presents candles friends people food music pizza candy decorations|ice-cream games hats/party-hats confetti cards/birthday-cards drinks soda chips family kids streamers dancing singing birthday-song pinata clown cupcakes|magician bounce-house/bouncy-castle goodie-bag/party-bag party-favors invitations party-popper party-horn noisemaker banner wrapping-paper ribbons bows plates napkins cups punch sparklers karaoke dj chocolate cookies cake-topper face-painting birthday-boy birthday-girl
+Name a color|red blue green yellow orange purple pink black white brown|gray/grey teal violet gold silver turquoise navy/navy-blue lavender cyan lime maroon beige indigo magenta aqua peach sky-blue|mint/mint-green lilac burgundy crimson scarlet coral olive/olive-green mustard amber emerald jade ruby cobalt tan ivory cream charcoal salmon mauve plum rose fuchsia periwinkle tan-brown ochre chartreuse vermilion saffron cerulean bronze copper khaki rust chocolate blush midnight-blue azure apricot orchid seafoam forest-green hot-pink baby-blue baby-pink
+Name something in a bathroom|toilet sink shower bathtub/bath/tub soap towel toothbrush toothpaste mirror toilet-paper water|shampoo conditioner brush hairbrush comb mat/bath-mat faucet/tap razor deodorant floss mouthwash lotion makeup plunger drain curtain/shower-curtain scale cabinet trash-can|toilet-brush bidet cotton-swab/q-tip cotton-ball sponge loofah shower-head shaving-cream medicine-cabinet tiles tissue hand-sanitizer moisturizer hair-dryer/blow-dryer nail-clippers tweezers perfume face-wash bubble-bath bath-bomb rubber-duck bathrobe washcloth towel-rack air-freshener toilet-seat
+Name a shape you can draw|circle square triangle rectangle heart star|cube sphere pyramid cone cylinder oval diamond hexagon pentagon octagon semicircle rhombus ellipse crescent|trapezoid/trapezium parallelogram decagon heptagon nonagon dodecagon quadrilateral kite annulus polygon sector octagram cross arrow spiral right-triangle equilateral-triangle scalene-triangle isosceles-triangle
+Name an animal you might see on a farm|cow pig horse chicken sheep goat duck dog cat|rooster hen donkey rabbit/bunny turkey goose/geese lamb bull calf pony mouse chick piglet ox|alpaca llama emu ostrich peacock quail guinea-fowl bee sheepdog border-collie mule ram buffalo bison yak rat barn-owl owl fox crow deer snake frog barn-cat pigeon swan ferret
+Name something you can build with|wood bricks blocks lego stone concrete metal plastic sand glass|steel cardboard paper sticks rocks clay cement dirt mud ice snow glue tape nails iron logs|bamboo straw marble granite limestone sandstone planks plywood screws tiles copper aluminum/aluminium rubber fabric foam toothpicks popsicle-sticks playing-cards cards magnets wire rope bottles boxes cork matches minecraft diamonds obsidian cobblestone wool gravel drywall plaster
 `.trim().split('\n').map(line=>{
  const [prompt,...bands]=line.split('|')
  return {prompt,bands:bands.map(group=>group.split(' '))}
 })
 const normalize=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'')
+// Match both singular and plural forms. Keep the displayed spelling for hints.
+function singular(word){
+ if(word.endsWith('ies'))return word.slice(0,-3)+'y'
+ if(/(ches|shes|xes|oes|sses)$/.test(word))return word.slice(0,-2)
+ return word.replace(/([^s])s$/,'$1')
+}
+for(const question of bank){
+ question.words=question.bands.flatMap((band,rank)=>band.flatMap(entry=>
+  entry.split('/').map(raw=>({name:raw.replaceAll('-',' '),key:normalize(raw),rank}))))
+}
+function lookup(q,text){
+ const key=normalize(text).replace(/^(the|an?)(?=.{3})/,'const view=')
+ const plain=normalize(text.trim().replace(/^(the|an?) +/i,''))
+ return q.words.find(w=>w.key===key||w.key===plain)||
+  q.words.find(w=>singular(w.key)===singular(plain)||w.key+'s'===plain||w.key===plain+'s')
+}
 const view=document.querySelector('section')
 const day=new Date().toISOString().slice(0,10)
-const key='oddair-v1-'+day
+const key='oddair-v2-'+day
 let state, tick, saved, height=0
 try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 function save(){
@@ -188,7 +206,7 @@ function home(){
  height=0
  view.className='home'
  view.innerHTML=`<h1>Odd <span>Air</span></h1><div class="panel"><small>Daily trivia · ${day}</small>
- <p>6 questions · 20 seconds each<br>Rarer answers fly higher.</p>
+ <p>6 questions · 20 seconds each<br>Think beyond the obvious.</p>
  <button onclick="start(true)">${saved?(saved.log.length===6?'View results':'Resume flight'):'Daily flight'} ↗</button>
  <button class="secondary" onclick="start(false)">Practice</button></div>`
 }
@@ -216,7 +234,7 @@ function round(){
  view.innerHTML=`<div class="row"><small>Round ${i+1} / 6</small><output></output><small>${height} m</small></div>
  ${meter()}<div class="track"><div id="bar"></div></div><h2>${bank[state.ids[i]].prompt}</h2>
  <form><input aria-label="Your answer" placeholder="Your answer" maxlength="60" autocomplete="off" spellcheck="false" required pattern=".*[a-zA-Z].*">
- <button>Launch answer ↑</button></form>
+ <div id="suggest"></div><button>Launch answer ↑</button></form>
  ${state.boost<0?'<button class="secondary" id="wind">Use tailwind ×2</button>':'<p id="wind"></p>'}
  <button class="secondary" id="skip">Skip round</button>`
  const input=view.querySelector('input'), wind=document.querySelector('#wind')
@@ -230,8 +248,32 @@ function round(){
  }
  if(state.boost<0)wind.onclick=boost
  else wind.textContent=state.boost===i?'✦ Tailwind active · double points':'Tailwind used'
- view.querySelector('form').onsubmit=e=>{e.preventDefault();submit(input.value)}
+ view.querySelector('form').onsubmit=e=>{e.preventDefault()
+  if(Date.now()<state.end&&!lookup(q,input.value)){
+   suggest(true)
+   input.select()
+   return
+  }
+  submit(input.value)}
  document.querySelector('#skip').onclick=()=>submit('')
+ const q=bank[state.ids[i]]
+ const hints=document.querySelector('#suggest')
+ function suggest(missed=false){
+  hints.replaceChildren()
+  const prefix=normalize(input.value)
+  if(missed)hints.textContent='Not on the list. Try again!'
+  if(prefix.length<2||lookup(q,input.value))return
+  const matches=q.words.filter(w=>w.key.startsWith(prefix)).sort((a,b)=>a.name.localeCompare(b.name))
+  for(const item of matches.slice(0,3)){
+   const chip=document.createElement('button')
+   chip.type='button'
+   chip.className='secondary'
+   chip.textContent=item.name
+   chip.onclick=()=>{input.value=item.name;hints.replaceChildren();input.focus()}
+   hints.append(chip)
+  }
+ }
+ input.oninput=()=>suggest()
  input.focus()
  const bar=document.querySelector('#bar'), out=view.querySelector('output')
  function clock(){
@@ -248,8 +290,7 @@ function submit(answer){
  clearInterval(tick)
  const i=state.log.length
  if(Date.now()>=state.end)answer=''
- const bands=bank[state.ids[i]].bands
- const rank=bands.findIndex(b=>b.some(entry=>entry.split('/').some(a=>normalize(a)===normalize(answer))))
+ const rank=lookup(bank[state.ids[i]],answer)?.rank??-1
  const points=([100,250,500][rank]||0)*(state.boost===i?2:1)
  if(points){celebrate(12+rank*16);chime(...[[392,523],[440,554,659],[523,659,784,1046]][rank])}
  else chime(294,220)
