@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odd Air · Daily trivia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#211842;color:#fff6db;font:17px/1.45 system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+header,main{width:min(94%,960px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 6px}
+b,small,button,label,output{font:bold 14px monospace;text-transform:uppercase;letter-spacing:1px}
+header b{font-size:18px;letter-spacing:2px}
+header b:before{content:'✦ ';color:#ffdb68}
+button,input{font-size:16px;border:3px solid #211837;border-radius:12px;padding:15px;color:#271738;background:#ffdb68;box-shadow:0 5px #201634;width:100%}
+button{cursor:pointer;font-weight:900}
+button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid white}
+.secondary,header button{background:#423268;color:#fff6db}
+header button{width:auto;font-size:12px;padding:9px 14px}
+main{display:grid;place-items:center;min-height:calc(100svh - 110px);padding:12px 0 48px}
+section,dialog{width:min(94%,435px);background:#261e46f7;border:3px solid #17112f;border-radius:23px;padding:clamp(18px,4vw,32px);box-shadow:inset 0 2px #645184,0 8px #17112f;color:inherit}
+dialog::backdrop{background:#100c28aa}
+.home{background:none;border:0;box-shadow:none;padding-top:95px}
+h1{font:italic 1000 clamp(64px,15vw,104px)/1 system-ui;white-space:nowrap;letter-spacing:-.085em;margin:0 0 24px;transform:rotate(-5deg);-webkit-text-stroke:6px #24163f;paint-order:stroke fill;text-shadow:0 6px #f47576,0 10px #24163f,4px 10px #24163f,-4px 10px #24163f}
+h1 span{color:#ffdb68}
+.panel{padding:20px;background:#241b42f5;border-radius:20px;border:3px solid #19112b;box-shadow:0 7px #19112b}
+h2{line-height:1.16;font-size:29px;letter-spacing:-1px;margin:18px 0}
+p{margin:8px 0 16px}
+small,label,output{color:#ffdb68}
+button+button,input+button{margin-top:14px}
+input{background:#fff8e6;font:600 19px system-ui}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.track{height:8px;background:#110e29;border-radius:8px;margin:16px 0;overflow:hidden}
+#bar{background:#76ead7;height:100%;transform-origin:left}
+#list{text-align:left;margin:18px 0;font-size:15px}
+#list div{border-top:1px solid #574672;padding:7px 0}
+#list span{overflow-wrap:anywhere}
+strong{color:#7beed4}
+#result{overflow-wrap:anywhere}
+@media(max-height:650px){.home{padding-top:0}header{padding:10px}main{padding:0 0 22px}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<header><b>Odd Air</b><button onclick="document.querySelector('dialog').showModal()">How to play ?</button></header>
+<main><section aria-live="polite"></section></main>
+<dialog><h2>Catch a tailwind</h2>
+<p>Give one answer to each of six prompts. You have 20 seconds per round. The clock keeps running while this window is open.</p>
+<p>Familiar answers lift you 100 m. Unusual ones earn 250 m. A hidden gem earns 500 m. Ranks are handpicked.</p>
+<p>Once per flight, use a tailwind to double a round before you answer. Aim for 3,500 m!</p>
+<p>Daily flights reset at midnight UTC. Progress saves in this browser. Practice as often as you like.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
+<script>
+// Each line contains a prompt and three rarity bands. Slashes separate aliases.
+const bank = `
+Name a planet in our solar system|earth mars jupiter saturn|venus mercury|uranus neptune
+Name a US state starting with M|michigan montana massachusetts|minnesota mississippi missouri|maine maryland
+Name a chess piece|king queen pawn|rook/castle knight/horse|bishop
+Name a sign of the Western zodiac|leo cancer scorpio gemini|aries taurus libra virgo|capricorn sagittarius aquarius pisces
+Name a country bordering Germany by land|france poland austria|switzerland netherlands/the-netherlands/holland belgium|luxembourg denmark czechia/czech-republic/the-czech-republic
+Name a chemical element starting with C|carbon calcium copper chlorine|cobalt chromium cesium/caesium cadmium|cerium californium curium copernicium
+Name a Canadian province|ontario quebec british-columbia/bc|alberta manitoba nova-scotia|new-brunswick newfoundland-and-labrador/newfoundland prince-edward-island/pei saskatchewan
+Name a month with 31 days|january december july|march august|october may
+Name a US state on the Pacific Ocean|california hawaii|washington/washington-state oregon|alaska
+Name a country in South America|brazil argentina chile peru|colombia ecuador venezuela bolivia|paraguay uruguay suriname guyana
+Name a noble gas|helium neon|argon xenon|krypton radon oganesson
+Name a bone in the arm or leg (exclude hands, feet, hips and shoulders)|femur/thighbone humerus tibia/shinbone|radius ulna fibula|patella/kneecap
+Name a Great Lake of North America|superior/lake-superior michigan/lake-michigan|erie/lake-erie ontario/lake-ontario|huron/lake-huron
+Name a country starting with J or K in English|japan jamaica kenya|jordan kazakhstan kuwait|kiribati kyrgyzstan kosovo
+Name a country that borders China by land|india russia mongolia|nepal pakistan vietnam north-korea/dprk afghanistan|laos myanmar/burma kazakhstan kyrgyzstan tajikistan bhutan
+Name a US state starting with N|new-york/new-york-state new-jersey nevada|north-carolina new-mexico|north-dakota nebraska new-hampshire
+Name one of Jupiter’s four Galilean moons|europa io|ganymede|callisto
+Name a permanent member of the UN Security Council|united-states/usa/us/america/the-united-states/united-states-of-america china|russia/russian-federation united-kingdom/uk/britain/great-britain/the-united-kingdom|france
+Name a chemical element starting with S|silver sodium sulfur/sulphur silicon|selenium scandium strontium|samarium seaborgium
+Name an International Standard ballroom dance|waltz tango|foxtrot/slow-foxtrot|quickstep viennese-waltz
+Name a country on the island of Great Britain|england|scotland|wales
+Name a country with a land border with Brazil|argentina peru colombia|uruguay paraguay bolivia venezuela|guyana suriname france/french-guiana
+Name one of the seven SI base units|meter/metre/m kilogram/kg second/s|ampere/amp/a kelvin/k|mole/mol candela/cd
+Name one of Newton’s seven rainbow colors|red blue green|yellow orange violet|indigo
+`.trim().split('\n').map(line=>{
+ const [prompt,...bands]=line.split('|')
+ return {prompt,bands:bands.map(group=>group.split(' '))}
+})
+const normalize=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'')
+const view=document.querySelector('section')
+const day=new Date().toISOString().slice(0,10)
+const key='oddair-v1-'+day
+let state, tick, saved, height=0
+try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+function save(){
+ if(state.daily){
+  saved=state
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+ }
+}
+function home(){
+ clearInterval(tick)
+ height=0
+ view.className='home'
+ view.innerHTML=`<h1>Odd <span>Air</span></h1><div class="panel"><small>Daily trivia · ${day}</small>
+ <p>6 questions · 20 seconds each<br>Rarer answers fly higher.</p>
+ <button onclick="start(true)">${saved?(saved.log.length===6?'View results':'Resume flight'):'Daily flight'} ↗</button>
+ <button class="secondary" onclick="start(false)">Practice</button></div>`
+}
+function start(daily){
+ let seed=daily?Date.parse(day)/86400000:Math.random()*1e9|0
+ const ids=bank.map((_,i)=>i)
+ for(let i=ids.length-1;i>0;i--){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0
+  const j=Math.floor(seed/4294967296*(i+1))
+  ;[ids[i],ids[j]]=[ids[j],ids[i]]
+ }
+ state=daily&&saved?saved:{daily,ids:ids.slice(0,6),log:[],boost:-1,end:0}
+ view.className=''
+ height=state.log.reduce((a,r)=>a+r.points,0)
+ if(state.log.length===6)finish()
+ else if(state.log.length&&!state.end)feedback()
+ else round()
+}
+function round(){
+ const i=state.log.length
+ if(i===6)return finish()
+ state.end ||= Date.now()+20000
+ save()
+ view.innerHTML=`<div class="row"><small>Round ${i+1} / 6</small><output></output><small>${height} m</small></div>
+ <div class="track"><div id="bar"></div></div><h2>${bank[state.ids[i]].prompt}</h2>
+ <form><input aria-label="Your answer" placeholder="Your answer" maxlength="60" autocomplete="off" spellcheck="false" required pattern=".*[a-zA-Z].*">
+ <button>Launch answer ↑</button></form>
+ ${state.boost<0?'<button class="secondary" id="wind">Use tailwind ×2</button>':'<p id="wind"></p>'}
+ <button class="secondary" id="skip">Skip round</button>`
+ const input=view.querySelector('input'), wind=document.querySelector('#wind')
+ function boost(){
+  state.boost=i
+  save()
+  wind.outerHTML='<p>✦ Tailwind active · double points</p>'
+  input.focus()
+ }
+ if(state.boost<0)wind.onclick=boost
+ else wind.textContent=state.boost===i?'✦ Tailwind active · double points':'Tailwind used'
+ view.querySelector('form').onsubmit=e=>{e.preventDefault();submit(input.value)}
+ document.querySelector('#skip').onclick=()=>submit('')
+ input.focus()
+ const bar=document.querySelector('#bar'), out=view.querySelector('output')
+ function clock(){
+  const left=state.end-Date.now()
+  if(left<=0)return submit('')
+  out.value=Math.ceil(left/1000)+'s'
+  bar.style.transform='scaleX('+left/20000+')'
+  if(left<5000)bar.style.background='#ff7979'
+ }
+ tick=setInterval(clock,80)
+ clock()
+}
+function submit(answer){
+ clearInterval(tick)
+ const i=state.log.length
+ if(Date.now()>=state.end)answer=''
+ const bands=bank[state.ids[i]].bands
+ const rank=bands.findIndex(b=>b.some(entry=>entry.split('/').some(a=>normalize(a)===normalize(answer))))
+ const points=([100,250,500][rank]||0)*(state.boost===i?2:1)
+ height+=points
+ state.log.push({answer,points,rank})
+ state.end=0
+ save()
+ feedback()
+}
+function feedback(){
+ const i=state.log.length-1,r=state.log[i]
+ const gem=bank[state.ids[i]].bands[2][0].split('/')[0].replaceAll('-',' ')
+ view.innerHTML=`<small>${height} m · Round ${i+1}</small><h2 id="result"></h2>
+ <p>${['Familiar','Unusual','Hidden gem'][r.rank]||(r.answer?'Outside the answer list':'No answer')} ${state.boost===i?'×2':''} <strong>+${r.points} m</strong></p>
+ <p>One top answer was <strong>${gem}</strong>.</p>
+ <button onclick="round()">${i===5?'Flight report':'Next round'} →</button>`
+ document.querySelector('#result').textContent=r.answer||'Drifting…'
+}
+function finish(){
+ view.innerHTML=`<small>${state.daily?'Daily':'Practice'} flight complete</small><h2>${height.toLocaleString()} m</h2>
+ <div id="list"></div><button id="share">Copy score</button>
+ <button class="secondary" onclick="start(false)">Practice again</button>
+ <button class="secondary" onclick="home()">Home</button>`
+ state.log.forEach((r,i)=>{
+  const line=document.createElement('div')
+  line.className='row'
+  line.innerHTML='<span></span><strong>+'+r.points+'m</strong>'
+  line.firstChild.textContent=(i===state.boost?'✦ ':'')+(r.answer||'—')
+  document.querySelector('#list').append(line)
+ })
+ const share=document.querySelector('#share')
+ share.onclick=async()=>{
+  const text='Odd Air · '+(state.daily?day:'Practice')+' · '+height+' m\n'+state.log.map(r=>['⬛','🟦','🟪','🟨'][r.rank+1]).join('')
+  try{await navigator.clipboard.writeText(text);share.textContent='Copied!'}catch{prompt('Copy your score',text)}
+ }
+}
+// Draw at a low resolution for crisp, consistently sized pixels.
+const sky=document.querySelector('canvas'), ctx=sky.getContext('2d')
+function draw(){
+ const w=sky.width=Math.ceil(innerWidth/3), h=sky.height=Math.ceil(innerHeight/3)
+ const grad=ctx.createLinearGradient(0,0,0,h)
+ ;['#29235c','#6852a0','#dc7799','#ffad72','#ffd588'].forEach((c,i)=>grad.addColorStop(i/4,c))
+ ctx.fillStyle=grad
+ ctx.fillRect(0,0,w,h)
+ function rect(x,y,a,b,c){
+  ctx.fillStyle=c
+  ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))
+ }
+ function oval(x,y,a,b,c){
+  for(let i=-b;i<=b;i++){
+   const width=Math.round(a*Math.sqrt(1-i*i/b/b))
+   rect(x-width,y+i,2*width+1,1,c)
+  }
+ }
+ for(let i=1;i<100;i++){
+  const x=i*i*113.43%w,y=i*49.33%(h*.46)
+  rect(x,y,1,1,'#ffeac4aa')
+  if(i%9===0){rect(x-1,y,3,1,'#ffeac4');rect(x,y-2,1,5,'#ffeac4')}
+ }
+ const sun=w*.8
+ oval(sun,h*.62,31,31,'#ffcf89')
+ oval(sun,h*.62,27,27,'#fff1b3')
+ for(let i=0;i<5;i++)rect(sun-30,h*.62+5+i*5,60,1+i/3,'#ffad7d')
+ for(let i=0;i<14;i++){
+  const x=(i*87.6)% (w+60)-30,y=h*(.25+.43*(i*0.37%1))
+  const col=y<h*.44?'#bd80ad':'#ffbc99'
+  rect(x-30,y,63,2,col)
+  for(let j=0;j<4;j++)rect(x-18+j*9,y-[3,7,5,2][j],12,[4,8,6,3][j],col)
+  rect(x-11,y-8,12,1,'#ffd4ae')
+ }
+ const colors=['#b46590','#844f89','#513878','#312456','#1e193e']
+ colors.forEach((c,i)=>{
+  for(let x=0;x<w;x++){
+   const y=h*(.68+i*.075)+Math.abs((x+i*54)%99-49)*.55+4*Math.sin(x*.27+i)+8*Math.sin(x*.077+i)-i*6
+   rect(x,y,1,h,c)
+   if(i>1&&x%4===0){
+    const size=3+Math.round(3+3*Math.sin(x*73))
+    for(let j=0;j<size;j++)rect(x-Math.floor(j/4),y-size+j,1+2*Math.floor(j/4),2,c)
+   }
+  }
+ })
+ // Balloon envelope, ropes and wicker basket.
+ const bx=w<255?w/2:w*.18, by=w<255?Math.max(34,h*.22-height/350):h*(.49-height/12000)
+ ctx.save()
+ ctx.translate(Math.floor(bx),Math.floor(by))
+ if(w>350)ctx.scale(2,2)
+ for(let x of [-4,4])rect(x,11,1,10,'#301935')
+ for(let i=-14;i<=14;i++){
+  const width=i<=0?Math.round(14*Math.sqrt(1-(i/15)**2)):Math.round(14-i*i/20)
+  rect(-width-1,i,2*width+3,1,'#301935')
+  for(let j=-width;j<=width;j++){
+   const band=Math.abs(j/width)
+   const palette=i>8||j>width*.8?['#c43a55','#ffac62']:['#ff6351','#ffedaf']
+   rect(j,i,1,1,palette[+(band>.24&&band<.68)])
+  }
+ }
+ rect(-5,-15,11,1,'#301935')
+ rect(-5,14,11,2,'#301935')
+ rect(-5,20,11,7,'#301935')
+ rect(-4,21,9,4,'#b95e41')
+ rect(-4,21,9,1,'#ffce70')
+ rect(-2,18,5,2,'#ffa334')
+ rect(-1,17,3,3,'#ffec91')
+ ctx.restore()
+}
+window.addEventListener('resize',draw)
+new MutationObserver(draw).observe(view,{childList:true})
+home()
+draw()
+</script>
+</html>
