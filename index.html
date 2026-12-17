@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Odd Air · Daily improv</title>
+<title>Odd Air · Daily trivia</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#211842;color:#fff6db;font:17px/1.45 system-ui,sans-serif;text-align:center}
@@ -98,6 +98,17 @@ section:has(#result) h2{animation:pop .4s both}
 section:has(#result) p:last-of-type{animation:enter .45s .22s backwards}
 section:has(input) h2{animation:enter .4s both;font-size:clamp(22px,4vw,28px);text-wrap:balance}
 @media(max-height:550px){.readout{top:57%}.readout b{font-size:36px}}
+.readout{top:61%;pointer-events:none}
+.readout:not(.revealed) b{font-size:clamp(26px,5vw,48px);margin:14px auto;overflow-wrap:anywhere;max-width:18em;letter-spacing:-.025em}
+.readout strong[hidden],.revealed .lights{display:none}
+.lights{display:flex;justify-content:center;gap:20px;padding:12px}
+.lights i{width:16px;height:16px;transform:rotate(45deg);background:#34245a;border:2px solid #fff3c1;border-radius:3px;box-shadow:0 0 0 3px #23173e}
+.lights i.on{background:#fff2ab;box-shadow:0 0 18px 6px #ffcf48;animation:ignite .28s}
+.revealed small,.revealed strong{color:var(--prize);box-shadow:0 0 18px #221a4277,inset 0 0 0 2px var(--prize)}
+.revealed b{font-variant-numeric:tabular-nums;animation:pop .38s both}
+.revealed small{animation:pop .32s both}
+@keyframes ignite{50%{transform:rotate(135deg) scale(1.7)}}
+@media(max-height:560px){.readout{top:54%}.readout:not(.revealed) b{font-size:22px;margin:6px auto}}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><b>Odd Air</b><button id="audio" aria-pressed="false">♪ Off</button><button onclick="document.querySelector('dialog').showModal()">How to play ?</button></header>
@@ -111,30 +122,30 @@ section:has(input) h2{animation:enter .4s both;font-size:clamp(22px,4vw,28px);te
 <script>
 // Each line contains a prompt and three rarity bands. Slashes separate aliases.
 const bank = `
-What would give away your hiding spot during hide-and-seek?|sneeze/sneezing laugh/laughing noise sound cough/coughing feet phone giggling|breathing shadow shoes hair talking ringtone alarm fart/farting movement dog cat snoring squeak loud-breathing heavy-breathing phone-ringing ringtone-sound phone-notification phone-light text-message shoes-squeaking phone-flashlight flashlight flashlight-beam giggle sneeze-sound burp burping sweating heartbeat stomach-growling sneeze-noise footsteps clothes light|hiccup/hiccups perfume reflection smartwatch vibration floorboards creak dust glitter tail footprints headphones notification squeaky-shoes controller glow stomach rumbling-stomach toes shoelaces zipper keys trail smell sibling sneeze-attack
-What’s a terrible thing to step on barefoot at night?|lego/lego-brick/legos glass broken-glass nail pin thumbtack poop/dog-poop rock|toy plug ice water tack needle spider sharp-rock hot-coals bee thorn cactus screw gum puddle banana-peel wet-floor|snail slug sea-urchin mousetrap pinecone earring bottle-cap marble dice/die toy-car toothpaste toy-brick charger hairbrush cat-tail cat-vomit porcupine scorpion jellyfish crab splinter cockroach acorn gravel cornflake cereal fork eggshell ice-cube hot-sand
-What could you use as a microphone during a kitchen concert?|spoon wooden-spoon banana spatula whisk fork rolling-pin|ladle bottle water-bottle carrot cucumber pan pot broom salt-shaker brush tongs cup glass apple pepper-mill|turkey-baster eggplant zucchini celery baguette pineapple corn corn-on-the-cob leek spring-onion potato potato-masher garlic-press cheese-grater salt pepper spatula-handle corkscrew remote phone sponge-cake soup-ladle egg-beater mixer handle broom-handle pepper-shaker wooden-ladle hot-dog can-of-soup bottle-of-water soap-dispenser scrub-brush sponge pot-handle stalk-of-celery stick-of-celery stalk-of-broccoli chopsticks turkey-leg chicken-leg drumstick can can-opener ice-cream-scoop chopstick paper-towel-roll dish-soap ketchup ketchup-bottle broccoli blender mushroom sausage pickle lemon pestle pepper-grinder grater strainer
-What could you use as a sled if school got snowed out?|cardboard box cardboard-box tray trash-can-lid plastic-bag trash-bag|laundry-basket lid shovel snowboard baking-sheet cookie-sheet mattress tube inner-tube bin bag cafeteria-tray skateboard|pool-float inflatable-pool suitcase air-mattress frying-pan wok tarp shower-curtain cooler kayak canoe surfboard yoga-mat boogie-board ironing-board pizza-box baking-tray backpack door chair car-hood garbage-can-lid storage-bin recycling-bin rug towel sleeping-bag cushion pillow couch-cushion
-What might survive a trip through the washing machine in your pocket?|money coin/coins keys change paper cash gum tissue|rock pen pencil wallet ring button card credit-card receipt candy hair-tie marble plastic lego toy|flash-drive usb usb-stick guitar-pick lip-balm chapstick bottle-cap paper-clip safety-pin dice/die acorn shell pebble pin earrings nickel dime quarter penny screw nail bolt washer rubber-band ticket mint scrunchie badge toothpick seed sand crayon lighter necklace bracelet
-What could you turn into a drum at a campsite?|pot pan bucket log tree stick table cooler|water-bottle can trash-can chair box tent backpack rock frying-pan bowl plate chest knees wood stump|tree-stump suitcase hollow-log helmet shovel kayak canoe paddle firewood belly sleeping-bag tin cup mug bag barrel shoe boot air-mattress grill lid water-jug bench picnic-table guitar flask saucepan car hood tire canteen
-What would be awkward to carry onto a crowded bus?|bike/bicycle couch/sofa bed mattress piano ladder tv table dog|surfboard guitar chair mirror plant suitcase baby stroller box desk skateboard groceries umbrella fridge/refrigerator|cello tuba double-bass harp mannequin grandfather-clock wedding-cake cake fish-tank aquarium christmas-tree door ironing-board kayak canoe skis balloons balloon bouquet watermelon snake horse elephant trampoline lawn-mower drum-kit wheelbarrow chandelier trophy cactus painting giant-teddy-bear hula-hoop glass-pane pole violin crutches pram bass broom television bookshelf cabinet wardrobe wardrobe-mirror folding-table rowing-boat horse-saddle fan child fishing-rod umbrella-stand ski-poles pole-vault pole-vault-pole large-box plunger wheel tire wheelchair lawn-chair park-bench stool lamp stand drum cymbals tree rake shovel vacuum suitcase-stack dress wedding-dress birdcage basket swordfish giant-balloon ping-pong-table
-What might float away at an outdoor wedding?|balloon hat veil dress flowers bouquet napkin paper|tablecloth ribbon scarf tie petals confetti decorations hair wig tent umbrella plates cups menu invitation|vows wedding-vows toupee ring-pillow place-card seating-chart parasol lantern handkerchief bubbles feathers champagne-cork runner train garter flower-crown centerpiece cake-topper program money cash fan receipt chair cover sheet-music tissues
-What could you use to keep a door open?|doorstop shoe rock book brick chair foot hand|bag backpack box bottle water-bottle wedge wood boot stone table broom weight dumbbell|dictionary encyclopedia folded-paper sock flip-flop towel rug suitcase sandbag kettlebell can umbrella rubber-band rope tape plant flowerpot bucket skateboard trash-can newspaper magazine wallet hammer log pot pan cooler hockey-puck pumpkin bowling-ball shopping-cart
-What could you balance on your nose for a trick?|ball spoon pencil finger book pen|coin cup bottle feather stick ruler apple glasses phone fork banana plate|ping-pong-ball beach-ball basketball tennis-ball balloon playing-card straw toothbrush umbrella cracker grape cookie dice/die marble egg hat shoe broom remote rubber-duck carrot peanut cheerio donut/doughnut chip ice-cube paper-airplane leaf flower wand toy ring
-What could leave a trail across a clean kitchen floor?|mud shoes water dog cat crumbs dirt feet footprints|flour sugar milk juice paint food baby pet ants oil sauce sand paw-prints boots coffee|snail slug glitter leaking-bag ice-cube melted-ice chocolate honey cereal rice ketchup syrup jam vacuum mop robot-vacuum roomba wheels suitcase toy-car dog-paws butter egg sprinkles grapes spaghetti soap worm mouse flour-bag
-What could you shake to wake up a sleeping friend?|them friend shoulder arm bed pillow phone alarm hands|bell keys bottle water blanket leg body mattress clock dog can coins|maracas tambourine cereal-box piggy-bank cowbell jar soda rattle bag bag-of-chips chips ice chain chair tent sleeping-bag ladder drum door doorknob window cymbals rain-stick dice salt-shaker candy
-What might you find under a couch cushion years later?|money coins change remote/tv-remote crumbs food sock candy|pen phone toy popcorn chips hair keys gum dust dirt charger battery ring pencil lego|earbud/airpod earring button receipt ticket marble dice/die french-fry fry chip cookie hair-tie hairpin bobby-pin crayon playing-card peanut cheerio pretzel puzzle-piece puzzle-piece-fragment quarter penny dime lint dust-bunny wrapper dog-treat lip-balm photo note wallet watch pacifier
-What can you open without touching it with your hands?|door eyes mouth window automatic-door car-door|app phone laptop gate garage/garage-door drawer fridge bin trash-can lid bottle computer|account mind heart file tab browser email website conversation meeting show business store curtains blinds umbrella smart-lock elevator elevator-door trunk box book faucet tap pedal-bin legs arms nostrils jaw wallet voice-assistant
-What could you wear as a crown if you were stranded on an island?|leaves leaf palm-leaves coconut coconut-shell flowers sticks vines|shells/seashells grass palm-frond banana-peel seaweed branches wood sand hat fruit crab|starfish pineapple pineapple-top driftwood coral fish bones fish-bones feathers bamboo rope bark sea-glass towel shirt belt banana rocks pebbles bottle plastic-bottle coconuts kelp net fishing-net sunglasses berries sand-dollar fern cactus
-What could make a quiet library suddenly very loud?|scream yelling shouting music phone alarm sneeze baby laugh|books book falling-books dog fire-alarm thunder cough ringtone speaker people kids construction door fart|dominoes bookshelf collapsing-bookshelf chair squeaky-chair vacuum drill marching-band band tuba trumpet microphone siren explosion earthquake balloon popping-balloon crash applause fight printer party choir bell air-horn thunderstorm skateboard dance-party karaoke snoring hiccups blender
-What might turn your tongue a different color?|candy lollipop popsicle ice-cream food-coloring drink juice slushie|blueberries gum soda kool-aid chocolate berries grapes paint cake frosting icing wine|beets/beetroot blackberries cherries raspberries dragon-fruit turmeric curry coffee tea red-wine licorice jawbreaker ring-pop skittles gummy-bears cotton-candy ice-pop sports-drink gatorade marker squid-ink mouthwash toothpaste medicine blue-raspberry snow-cone sorbet jam
-What could you use as a bookmark in a hurry?|paper receipt finger pen pencil money card sticky-note|ticket leaf wrapper string ribbon napkin photo bookmark business-card credit-card gum-wrapper ruler coin|feather straw shoelace sock hair-tie bus-ticket train-ticket boarding-pass envelope tissue paperclip playing-card postcard flower pressed-flower dollar-bill bill tag bandage index-card key candy-wrapper tea-bag bookmark-tab chopstick glasses fork spoon charger bookmark-ribbon bookmark-string
-What might you spot in the sky that isn’t alive?|cloud plane/airplane sun moon stars helicopter balloon|rainbow kite drone rocket satellite lightning hot-air-balloon meteor shooting-star jet rain snow|aurora/northern-lights constellation comet planet venus mars jupiter blimp airship parachute fireworks smoke fog hail tornado dust frisbee ball paper-airplane plastic-bag space-station ufo eclipse contrail space-debris asteroid glider banner
-What could you use to carry water if you had no cup?|hands bottle bucket bowl pot bag jug hat|shoe boot jar can spoon mug pan helmet balloon plastic-bag mouth sink bathtub container|coconut coconut-shell shell seashell leaf gourd sponge towel sock watering-can vase cooler kettle teapot ladle umbrella raincoat bucket-hat trash-bag ziplock-bag plastic-bottle pumpkin watermelon melon frisbee lunchbox tupperware backpack thermos pipe straw
-What could ruin a picnic without eating any food?|rain ants wind bugs bees storm dog weather|mosquito wasp thunder snow sun heat bear bird fly people trash mud spider|sprinkler lawn-mower frisbee football hail sand seagull squirrel raccoon skunk snake allergy pollen smoke noise music bad-smell goose kite flood tornado dust wet-grass poop parking-ticket forgotten-blanket argument lightning
-What could you put in a time capsule to confuse someone in 500 years?|phone money photo picture toy book clock letter smartphone iphone|remote keys shoes spoon fork watch computer laptop pen clothes coin newspaper mask charger|fidget-spinner rubber-duck usb cassette floppy-disk dvd vhs tamagotchi selfie-stick meme receipt sock rock banana-peel potato wig kazoo pet-rock lego toilet-paper airpods qr-code fortune-cookie lava-lamp cd keychain pacifier selfie glasses toothbrush game-controller calculator gameboy polaroid tape cassette-tape vinyl-record vinyl mouse computer-mouse keyboard fax-machine pager vcr typewriter landline flip-phone landline-phone phone-book dvd-player mp3-player ipod ipod-shuffle camera film disposable-camera rubber-chicken mannequin spork straw can-opener bottle-opener potato-masher whisk stapler sock-puppet clown-nose traffic-cone map compass dial-up-modem modem router sim-card flash-drive sd-card printer printer-ink fossil plastic-bottle figurine action-figure plushie playing-cards cards rubiks-cube spinner yo-yo slinky calculator-watch vr-headset remote-control floppy-disc thumb-drive
-What could you use to make a shadow look like a monster?|hands fingers flashlight light body arms head|mask hat toy stick blanket puppet lamp tree branches face hair costume|fork scissors antlers horns claws comb gloves cardboard paper coat hanger coat-hanger umbrella plant dinosaur teddy-bear broom towel sheet cutout cat dog feather pineapple spikes leaves spider flashlight-beam stuffed-animal
-What might roll away when you drop your shopping bag?|apple orange ball can bottle egg lemon potato onion|tomato watermelon grape lime melon peach avocado jar coin carrot cucumber cabbage|coconut grapefruit mango plum kiwi blueberry cherry tangerine pumpkin squash cantaloupe garlic olive pickle marble battery lipstick deodorant soda-can tin-can yogurt bread-roll cheese-wheel bowling-ball tennis-ball tape toilet-paper paper-towels pineapple pear radish beet
+Name a job with night shifts|doctor nurse nursing police-officer/cop/police/police-man/police-woman security-guard/security/security-officer driver taxi-driver firefighter/fireman paramedic|bartender waiter chef truck-driver/trucker pilot janitor cleaner baker dj ambulance-driver emt surgeon night-guard bouncer hotel-receptionist receptionist guard|air-traffic-controller dispatcher 911-operator midwife astronomer night-auditor night-shift-manager flight-controller nurse-practitioner emergency-doctor emergency-room-doctor cabbie shift-supervisor fast-food-worker gas-station-attendant grocery-store-worker gas-station-worker air-traffic-control train-driver delivery-driver uber-driver cab-driver factory-worker warehouse-worker cashier radio-host news-anchor fisherman sailor lighthouse-keeper flight-attendant mortician anesthesiologist vet veterinarian prison-guard postal-worker toll-collector snowplow-driver border-officer sound-engineer musician miner garbage-collector
+Name a job where you work with animals|vet/veterinarian zookeeper dog-walker farmer trainer/animal-trainer|groomer/dog-groomer dog-trainer marine-biologist biologist pet-sitter zoologist rancher vet-tech/veterinary-technician animal-control fisherman|farrier animal-shelter-worker animal-trainer-assistant wildlife-biologist zookeeper-assistant pet-groomer veterinary-assistant vet-assistant veterinary-nurse dog-handler k9-officer pet-shop-worker park-warden safari-guide ranch-hand farmhand wildlife-vet animal-control-officer horseback-riding-instructor animal-scientist animal-doctor scientist pet-store-owner vet-nurse beekeeper falconer shepherd horse-trainer jockey park-ranger wildlife-photographer dog-sitter kennel-worker animal-rescuer shelter-worker stable-hand pet-store-worker breeder dog-breeder herder entomologist ornithologist aquarist conservationist ecologist wildlife-rehabilitator animal-behaviorist horse-rider cowboy cowgirl dolphin-trainer
+Name a job where you might need a helmet|firefighter construction-worker builder police-officer/cop soldier football-player miner|pilot astronaut engineer cyclist biker hockey-player baseball-player welder race-car-driver racing-driver motorcyclist skateboarder roofer lumberjack|jockey stunt-double stuntman stunt-performer lineman arborist crane-operator ski-instructor diver deep-sea-diver mountain-guide rock-climber bike-messenger rescue-worker paramedic bomb-disposal-expert ice-hockey-player catcher batter cricket-player cricketer delivery-driver electrician steelworker stunt-driver motocross-rider f1-driver
+Name a job with a live audience|actor actress singer dancer musician comedian performer athlete|magician clown teacher gymnast pianist guitarist drummer dj rapper ballerina model football-player basketball-player streamer|mime puppeteer ventriloquist acrobat trapeze-artist juggler busker conductor opera-singer violinist ice-skater figure-skater wrestler cheerleader auctioneer drag-queen stand-up-comedian stuntman street-performer circus-performer contortionist illusionist orchestra-conductor poet sportscaster youtuber news-anchor mascot
+Name a vehicle that runs on tracks|train subway metro tram|trolley streetcar roller-coaster monorail light-rail locomotive steam-train bullet-train freight-train|funicular cable-car minecart mine-car handcar maglev passenger-train commuter-train high-speed-train sleeper-train trolley-car elevated-train railcar tank bulldozer snowmobile excavator railbike cog-railway rack-railway draisine ghost-train gondola people-mover
+Name a vehicle that can carry 20 or more passengers|bus plane/airplane/aeroplane train boat ship|cruise-ship ferry subway/metro school-bus double-decker-bus coach tram jet helicopter|blimp airship zeppelin submarine yacht catamaran battleship aircraft-carrier hovercraft gondola cable-car trolley streetcar monorail limousine/limo party-bus passenger-jet jumbo-jet bullet-train steamboat sailboat ocean-liner riverboat barge lifeboat troop-transport passenger-ferry
+Name a way to travel that uses your own muscles|walk/walking run/running bike/bicycle/cycling/biking swim/swimming|skateboard/skateboarding scooter jog/jogging roller-skates/roller-skating rowing/rowboat canoe/canoeing kayak/kayaking hike/hiking crawl/crawling|unicycle tricycle wheelchair paddleboard/paddleboarding rollerblades/rollerblading skiing/cross-country-skiing snowshoes/snowshoeing ice-skating skipping hop/hopping pogo-stick longboard pedal-boat handcycle tandem-bike rock-climbing/climbing parkour kick-scooter surfing rafting jumping cartwheel handstand
+Name something with wheels that isn’t a car|bike/bicycle bus truck skateboard scooter train motorcycle|wheelchair roller-skates shopping-cart/cart stroller airplane/plane suitcase van wagon tractor rollerblades tricycle unicycle toy-car ambulance|office-chair chair wheelbarrow lawn-mower vacuum-cleaner/vacuum dishwasher-rack dumpster trash-can ferris-wheel roller-coaster fire-truck trailer go-kart forklift tank excavator skateboard-longboard/longboard golf-cart wheelie-bin luggage dolly hand-truck hospital-bed gurney trolley pram segway hoverboard pizza-cutter wheelie-chair shopping-trolley suitcase-bag cement-mixer race-bike
+Name a food served on a stick|popsicle ice-pop ice-cream hot-dog corn-dog lollipop kebab/kabob|marshmallow candy-apple caramel-apple cake-pop cotton-candy skewer meat chicken chicken-skewer sausage ice-cream-bar|satay chicken-satay yakitori shish-kebab souvlaki fruit-skewer chocolate-banana frozen-banana cheese-stick fondue fish-ball dango tanghulu rock-candy shrimp prawn kofta ice-lolly candyfloss shashlik corn-on-the-cob elote waffle-pop toffee-apple
+Name a food with a filling|sandwich pie taco donut/doughnut burrito dumpling ravioli|samosa croissant calzone burger/hamburger wrap egg-roll spring-roll empanada apple-pie pastry pizza-pocket hot-pocket stuffed-pepper cake|eclair cannoli pierogi gyoza wonton bao bao-bun tortellini manicotti profiterole cream-puff macarons/macaron pop-tart quesadilla enchilada tamale stuffed-mushroom baked-potato jelly-donut piroshki pasty cornish-pasty crepe omelet/omelette cannelloni arancini deviled-egg fortune-cookie mooncake oreo sandwich-cookie beef-wellington pita sushi mochi
+Name a food people dip in a sauce|chips fries/french-fries chicken chicken-nuggets/nuggets bread nachos tortilla-chips|carrots vegetables/veggies celery pizza wings/chicken-wings mozzarella-sticks onion-rings shrimp dumplings sushi crackers pretzels|spring-rolls egg-rolls samosa gyoza wonton potstickers fish-sticks calamari garlic-bread breadsticks apple strawberries churros waffle pancakes broccoli cauliflower cucumber bell-peppers pita pita-chips chicken-tenders fish tacos falafel lobster crab steak artichoke fondue breaded-mushrooms tater-tots potato-wedges
+Name a dish made with rice|fried-rice sushi rice-pudding curry risotto rice-and-beans|biryani paella jambalaya burrito poke-bowl chicken-and-rice rice-bowl onigiri chicken-fried-rice sticky-rice rice-cakes|arancini congee kimbap/gimbap bibimbap nasi-goreng jollof/jollof-rice pilaf/rice-pilaf red-beans-and-rice dolma gumbo kedgeree omurice mango-sticky-rice rice-paper-rolls idli dosa tahdig rice-balls dirty-rice arroz-con-pollo arroz-con-leche bibingka sushi-roll poke chicken-biryani porridge stuffed-peppers
+Name an animal that can stand on two legs|human/person bear kangaroo penguin monkey bird chicken|gorilla chimpanzee/chimp ape meerkat squirrel dog cat rabbit bunny ostrich duck flamingo panda polar-bear grizzly-bear|prairie-dog wallaby emu cassowary parrot owl eagle goose crane rooster turkey raccoon lemur orangutan gibbon groundhog chipmunk marmot rat mouse hamster lizard basilisk dinosaur t-rex red-panda horse elephant sloth-bear pigeon crow kiwi stork peacock swan
+Name an animal that lives both on land and in water|frog turtle crocodile alligator seal duck penguin hippo/hippopotamus|otter sea-lion toad salamander newt walrus beaver crab snake lizard polar-bear terrapin|mudskipper marine-iguana platypus capybara muskrat mink water-vole water-buffalo elephant-seal fur-seal sea-turtle bullfrog caiman gharial water-snake anaconda water-dragon monitor-lizard snapping-turtle fire-bellied-toad sea-otter river-otter mud-crab fiddler-crab hermit-crab goose swan pelican
+Name a bird you might see near water|duck seagull/gull goose swan penguin|pelican heron flamingo stork eagle kingfisher puffin crane|cormorant albatross egret loon sandpiper tern grebe osprey coot mallard ibis plover gull-herring/herring-gull oystercatcher gannet booby frigatebird spoonbill moorhen curlew auk avocet skimmer bald-eagle blue-heron great-blue-heron canada-goose bittern swan-goose pigeon crow raven sparrow robin
+Name an animal with a patterned coat|zebra tiger leopard giraffe cheetah cow dalmatian|jaguar cat dog spotted-hyena/hyena deer panda raccoon fox snow-leopard horse skunk|okapi ocelot serval margay tapir badger red-panda ring-tailed-lemur lynx bobcat fawn calico tabby tabby-cat zebra-duiker aardwolf quoll bengal-cat african-wild-dog painted-dog wild-dog chipmunk antelope pronghorn appaloosa clouded-leopard seal rabbit goat sheep pig
+Name something that has a keyboard or a keypad|phone/mobile-phone/smartphone/cell-phone/iphone computer/pc laptop piano tablet/ipad|calculator atm keyboard door safe lock cash-register typewriter organ remote/remote-control microwave|vending-machine parking-meter ticket-machine pin-pad card-reader card-machine security-system alarm alarm-system intercom entry-system garage-door fax-machine flip-phone landline blackberry musical-keyboard synthesizer/synth harpsichord electric-piano accordion keytar payphone arcade-machine printer elevator treadmill copier photocopier control-panel point-of-sale-terminal checkout kiosk self-checkout answering-machine combination-lock digital-lock doorbell gas-pump keypad-lock padlock gate debit-card-machine
+Name something people tie|shoes rope knot hair tie bow string ribbon|bag balloon belt shoelace scarf necktie shoelaces fishing-line dog boat hammock|apron bandana gift-bag lace fishing-hook corset bandanna lanyard noose wedding-knot belt-loop cherry-stem knot-in-cherry-stem cherry-stalk drawstrings curtains tent trash-bag cable bracelet necklace bandage ponytail friendship-bracelet horse score match game laces swimsuit package gift present bow-tie sail wristband shoelace-knot drawstring net tie-dye-shirt thread blindfold shoelace-string trash sack leash kite
+Name something you can break without touching it|heart promise silence trust law rule record|glass friendship relationship bone spirit streak code secret concentration habit window|curse spell agreement contract world-record news tension ice sound-barrier peace routine dream hope confidence rhythm vow bond connection peace-treaty tie deadlock tradition pattern focus fast speed-limit bank password will illusion chain cycle mood engagement deal barrier
+Name something you can catch that isn’t a ball|cold fish bus train flu butterfly disease|plane flight taxi cab bug virus fever frisbee animal mouse criminal thief person breath fire rain snow|wave ride break attention eye glimpse drift scent hint chill feelings sunlight wind sunset sunrise show concert movie ferry subway tram pokemon crab lobster bird insect spider fly mosquito frog snake boomerang disc keys snowflake raindrop cough joke signal infection culprit suspect word
+Name a sport that uses a net|tennis volleyball soccer football basketball badminton|table-tennis/ping-pong hockey ice-hockey lacrosse water-polo pickleball beach-volleyball|handball field-hockey fishing padel sepak-takraw futsal floorball netball polo ball-hockey roller-hockey spikeball bossaball beach-tennis footvolley badminton-doubles cricket
+Name a place where people tend to whisper|library school church classroom movie-theater/cinema theater/theatre|hospital museum funeral wedding office meeting bedroom hotel exam court/courtroom|monastery temple mosque synagogue cathedral nursery daycare dorm exam-hall waiting-room elevator confessional graveyard cemetery hospital-room opera gallery art-gallery spa meditation-room backstage hiding-spot movie-set nature-reserve safari zoo bird-hide restaurant hallway auditorium concert-hall bathroom closet sleepover train bus airplane
+Name an instrument you play with your mouth|flute trumpet harmonica saxophone/sax recorder clarinet|trombone tuba kazoo whistle french-horn oboe bagpipes horn|bassoon piccolo pan-flute/panpipes didgeridoo cornet bugle sousaphone euphonium ocarina melodica shofar vuvuzela jug jaw-harp bass-clarinet alto-saxophone tenor-saxophone slide-whistle tin-whistle flugelhorn conch bamboo-flute fife english-horn contrabassoon
+Name something you can rent by the hour|car bike/bicycle boat room hotel-room scooter|kayak canoe jet-ski paddleboard tennis-court bowling-lane pool-table parking-space parking-spot studio meeting-room office|rehearsal-room recording-studio photo-studio photography-studio dance-studio conference-room party-room karaoke-room venue sports-hall gym court badminton-court squash-court ice-rink surfboard golf-cart moving-truck truck van limo limousine yacht sailboat motorboat paddle-boat go-kart locker computer workspace desk cab taxi e-bike excavator tools equipment uhaul power-tools trailer bouncy-castle
 `.trim().split('\n').map(line=>{
  const [prompt,...bands]=line.split('|')
  return {prompt,bands:bands.map(group=>group.split(' '))}
@@ -158,7 +169,7 @@ function lookup(q,text){
 }
 const view=document.querySelector('section')
 const day=new Date().toISOString().slice(0,10)
-const key='oddair-v3-'+day
+const key='oddair-v4-'+day
 let state, tick, saved, height=0
 try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 function save(){
@@ -228,7 +239,9 @@ function start(daily){
   ;[ids[i],ids[j]]=[ids[j],ids[i]]
  }
  chime(392,523,659)
- state=daily&&saved?saved:{daily,ids:ids.slice(0,6),log:[],boost:-1,end:0}
+ // Take the first shuffled prompt from each group of four.
+ const mix=ids.filter((id,i)=>ids.findIndex(other=>Math.floor(other/4)===Math.floor(id/4))===i)
+ state=daily&&saved?saved:{daily,ids:mix,log:[],boost:-1,end:0}
  view.className=''
  height=state.log.reduce((a,r)=>a+r.points,0)
  if(state.log.length===6)finish()
@@ -297,28 +310,44 @@ function submit(answer,wild=false){
  if(Date.now()>=state.end){answer='';wild=false}
  const rank=lookup(bank[state.ids[i]],answer)?.rank??-1
  const points=(wild?150:[100,250,500][rank]||0)*(state.boost===i?2:1)
- if(wild)chime(523,784)
- else if(points){chime(...[[392,523],[440,554,659],[523,659,784,1046]][rank])}
- else chime(294,220)
+ if(!points)chime(294,220)
  height+=points
  state.log.push({answer,points,rank,wild})
  state.end=0
  save()
- if(!points||reduced.matches)return feedback()
- lift={start:performance.now(),from:height-points,points,duration:1050+Math.min(650,points)}
+ const notes=wild?[523,784]:[[392,523],[440,554,659],[523,659,784,1046]][rank]
+ if(!points||reduced.matches){
+  if(points)chime(...notes)
+  return feedback()
+ }
+ // Keep the first beats identical for all scores. Nothing gives the tier away.
+ const reveal=1370
+ const duration=reveal+1250+Math.max(0,rank)*120
+ lift={start:performance.now(),from:height-points,points,duration,reveal,rank}
  view.className='ascent'
- view.innerHTML='<div class="readout"><small></small><b></b><strong></strong></div>'
+ view.innerHTML='<div class="readout"><small>Answer locked</small><b></b><div class="lights"><i></i><i></i><i></i></div><strong hidden></strong></div>'
  const box=view.firstChild
- box.firstChild.textContent=wild?'✧ Wildcard':['✦ Familiar','✦ ✦ Unusual','✦ ✦ ✦ Hidden gem'][rank]
- box.lastChild.textContent='+'+points+' m'
- box.querySelector('b').textContent=lift.from+' m'
+ box.querySelector('b').textContent=answer
  window.scrollTo(0,0)
+ const lights=box.querySelectorAll('i')
+ ;[180,510,840].forEach((ms,k)=>setTimeout(()=>{
+  lights[k].className='on'
+  chime([294,370,440][k])
+ },ms))
+ setTimeout(()=>{
+  box.classList.add('revealed')
+  box.style.setProperty('--prize',wild?'#fdafee':['#adccff','#86ffe3','#ffdf63'][rank])
+  box.firstChild.textContent=wild?'✧ Wildcard':['✦ Familiar','✦ ✦ Unusual','✦ ✦ ✦ Hidden gem'][rank]
+  box.lastChild.hidden=false
+  box.lastChild.textContent='+'+points+' m'
+  chime(...notes)
+  if(rank===2)celebrate(26)
+ },reveal)
  setTimeout(()=>{
   lift=null
   view.className=''
   feedback()
-  celebrate(10+Math.max(0,rank)*14)
- },lift.duration)
+ },duration)
 }
 function feedback(){
  const i=state.log.length-1,r=state.log[i]
@@ -367,11 +396,16 @@ function draw(now){
  const t=still?0:now/1000
  altitude=still||Math.abs(height-altitude)<1?height:altitude+(height-altitude)*(1-Math.exp(-dt/440))
  // Follow the balloon through a column of clouds as the counter climbs.
- const phase=lift&&!still?Math.max(0,Math.min(1,(now-lift.start)/lift.duration)):0
- const focus=Math.min(1,phase*4,(1-phase)*4)
+ const elapsed=lift&&!still?Math.max(0,now-lift.start):0
+ const phase=lift?Math.min(1,elapsed/lift.duration):0
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+ const focus=lift?ease(elapsed/570)*ease((lift.duration-elapsed)/440):0
+ const flight=lift?ease((elapsed-lift.reveal)/900):0
+ const suspense=lift?ease(elapsed/1100)*(1-ease((elapsed-lift.reveal)/180)):0
  if(lift&&!still){
-  altitude=lift.from+lift.points*(.5-.5*Math.cos(phase*Math.PI))
-  view.querySelector('b').textContent=Math.round(altitude).toLocaleString()+' m'
+  altitude=lift.from+lift.points*flight
+  if(view.firstChild.classList.contains('revealed'))
+   view.querySelector('b').textContent=Math.round(altitude).toLocaleString()+' m'
  }
  const climb=altitude/3500
  const fire=still?0:Math.max(focus,(flare-now)/1200)
@@ -458,18 +492,40 @@ function draw(now){
  const anchorY=(compact?(h<235?h*.48:Math.max(43,h*.19-climb*9)):h*(.49-climb*.26))+Math.sin(t*1.55)*2.6-8*Math.sin(fire*Math.PI)
  ctx.save()
  const bx=anchorX+(w/2-anchorX)*focus
- const by=anchorY+(h*.31-anchorY)*focus
+ const by=anchorY+(h*.31-anchorY)*focus+suspense*h*.037-9*Math.sin(flight*Math.PI)
  if(focus>0){
-  ctx.globalAlpha=focus*.8
-  const speed=1+lift.points/650
+  // Dim the valley and draw a contracting halo, then radiate sparks.
+  const pulse=Math.max(0,Math.min(1,(elapsed-lift.reveal)/850))
+  rect(0,0,w,h,'rgba(13,8,50,'+(.38*focus+.32*suspense)+')')
+  const accent=['#b4daff','#b4daff','#79f6e7','#ffe778'][lift.rank+1]
+  const radius=Math.min(w*.32,h*.23)
+  ctx.globalAlpha=focus
+  for(let j=0;j<48;j++){
+   const a=j*Math.PI/24+phase*1.3
+   const d=radius*(1.65-.65*suspense+1.5*pulse)
+   const x=bx+Math.cos(a)*d,y=by+Math.sin(a)*d+5
+   ctx.globalAlpha=focus*(1-pulse)*(j%3?.45:1)
+   rect(x,y,j%3?1:2,j%3?1:2,pulse?accent:'#fff3ce')
+  }
+  if(pulse>0){
+   for(let j=0;j<52;j++){
+    const a=2.4*j
+    const d=12+(1-(1-pulse)**3)*(24+j%8*7)
+    const x=bx+Math.cos(a)*d,y=by+Math.sin(a)*d+24*pulse*pulse
+    ctx.globalAlpha=1-pulse
+    rect(x-1,y,3,1,accent);rect(x,y-1,1,3,accent)
+   }
+  }
+  ctx.globalAlpha=focus*(.16+.7*Math.sin(flight*Math.PI))
+  const speed=.3+flight*(1+lift.points/1100)
   for(let j=1;j<=38;j++){
    const x=(j*79.61)%w
-   const y=((j*.618+phase*speed*(1+j%3*.3))%1)*h
+   const y=((j*.618+(speed+phase*.2)*(1+j%3*.3))%1)*h
    if(Math.abs(x-bx)>18)rect(x,y,1,4+j%12,'#ffebbf')
   }
   for(let j=0;j<10;j++){
    const x=w*(j%2?.86:.12)+Math.sin(j*15)*w*.11
-   const y=(j*.319+phase*speed)%1*(h+50)-25
+   const y=(j*.319+speed+phase*.2)%1*(h+50)-25
    oval(x,y,22,6,'#ffd4cf')
    oval(x-6,y-4,10,7,'#ffe7cc')
    oval(x+6,y-2,12,6,'#ffe7cc')
