@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#191946">
 <title>Odd Air · Daily trivia</title>
 <style>
 *{box-sizing:border-box}
@@ -109,43 +113,93 @@ section:has(input) h2{animation:enter .4s both;font-size:clamp(22px,4vw,28px);te
 .revealed small{animation:pop .32s both}
 @keyframes ignite{50%{transform:rotate(135deg) scale(1.7)}}
 @media(max-height:560px){.readout{top:54%}.readout:not(.revealed) b{font-size:22px;margin:6px auto}}
+
+html{background:#191946}
+body{background:transparent;min-height:100dvh;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;flex-direction:column}
+canvas{width:100vw;height:100vh;width:100dvw;height:100dvh}
+header,main{margin:0 auto;flex-shrink:0}
+main{flex:1 0 auto;min-height:0}
+dialog{max-height:80dvh;overflow:auto}
+#list details{border-top:1px solid #574672;animation:enter .3s backwards}
+#list summary{cursor:pointer;padding:12px 0;list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+#list summary::-webkit-details-marker{display:none}
+#list summary span{grid-column:1/3;font-size:14px;color:#e6dcfc}
+#list summary b{min-width:0;overflow-wrap:anywhere;font:700 16px system-ui;text-transform:none;letter-spacing:0}
+#list summary strong{font-size:13px;text-align:right}
+#list summary strong:after{content:' ＋'}
+#list details[open] summary strong:after{content:' −'}
+#list article{background:#160f2c;padding:12px;border-radius:12px;margin-bottom:12px}
+#list p{font-size:14px;margin:4px 0 12px}
+#list p:last-child{margin-bottom:0}
+#list small{font-size:12px;letter-spacing:.4px}
+#tiers{display:grid;gap:5px}
+#tiers div{display:flex;justify-content:space-between}
+section:has(#list){width:min(96%,520px);margin-top:0}
+.clever small{animation:tilt .65s both}
+@keyframes tilt{0%{transform:scale(.4) rotate(-15deg)}55%{transform:scale(1.14) rotate(7deg)}100%{transform:rotate(-3deg)}}
+@media(orientation:landscape) and (max-height:690px){
+ header{padding:8px 6px}
+ main{padding:8px 0 18px}
+ section:not(.home):not(.ascent){margin-top:0;padding:16px 22px}
+ section:has(input) h2,h2{margin:10px 0;font-size:23px}
+ .meter,.track{margin:10px 0}
+ input,button{padding:10px}
+ .home{padding:0}.panel{padding:14px}h1{font-size:64px;margin-bottom:18px}
+}
+@media(orientation:landscape) and (max-height:490px) and (min-width:600px){
+ section:has(input){display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:min(98%,580px)}
+ section:has(input)>:is(.row,.track,.meter,h2,form){grid-column:1/-1;margin:2px 0}
+ section:has(input) form{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+ #suggest{grid-column:1/-1;grid-row:2;margin:0}
+ section:has(input) button{margin:0;font-size:13px}
+ section:has(input) input{min-width:0}
+ .home{display:flex;align-items:center;width:100%;justify-content:center;gap:22px;padding-left:12vw}
+ .home h1{font-size:clamp(34px,5.5vw,48px)}
+ .home .panel{margin:0;flex:1;min-width:0}
+ .home .panel p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#list details{animation:none}}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><b>Odd Air</b><button id="audio" aria-pressed="false">♪ Off</button><button onclick="document.querySelector('dialog').showModal()">How to play ?</button></header>
 <div id="fx" aria-hidden="true"></div><main><section aria-live="polite"></section></main>
 <dialog><h2>Catch a tailwind</h2>
 <p>Give one answer to each of six prompts. You have 20 seconds per round. The clock keeps running while this window is open.</p>
-<p>Familiar answers lift you 100 m. Unusual ones earn 250 m. A hidden gem earns 500 m. Ranks are handpicked. If your idea is missing, try again or use one wildcard per flight. A wildcard accepts your own answer on trust for 150 m before any boost.</p>
+<p>Each point lifts you 5 m. Some prompts have a hidden wordplay answer.</p><div id="tiers"></div><p>Ranks are handpicked. If your idea is missing, try again or use one wildcard per flight. A wildcard accepts your own answer on trust for 150 m before any boost.</p>
 <p>Once per flight, use a tailwind to double a round before you answer. Aim for 3,500 m!</p>
 <p>Daily flights reset at midnight UTC. Progress saves in this browser. Practice as often as you like.</p>
 <form method="dialog"><button>Got it</button></form></dialog>
 <script>
-// Each line contains a prompt and three rarity bands. Slashes separate aliases.
+// Each line contains a prompt and five rarity bands and an optional wordplay band. Slashes separate aliases.
 const bank = `
-Name a job with night shifts|doctor nurse nursing police-officer/cop/police/police-man/police-woman security-guard/security/security-officer driver taxi-driver firefighter/fireman paramedic|bartender waiter chef truck-driver/trucker pilot janitor cleaner baker dj ambulance-driver emt surgeon night-guard bouncer hotel-receptionist receptionist guard|air-traffic-controller dispatcher 911-operator midwife astronomer night-auditor night-shift-manager flight-controller nurse-practitioner emergency-doctor emergency-room-doctor cabbie shift-supervisor fast-food-worker gas-station-attendant grocery-store-worker gas-station-worker air-traffic-control train-driver delivery-driver uber-driver cab-driver factory-worker warehouse-worker cashier radio-host news-anchor fisherman sailor lighthouse-keeper flight-attendant mortician anesthesiologist vet veterinarian prison-guard postal-worker toll-collector snowplow-driver border-officer sound-engineer musician miner garbage-collector
-Name a job where you work with animals|vet/veterinarian zookeeper dog-walker farmer trainer/animal-trainer|groomer/dog-groomer dog-trainer marine-biologist biologist pet-sitter zoologist rancher vet-tech/veterinary-technician animal-control fisherman|farrier animal-shelter-worker animal-trainer-assistant wildlife-biologist zookeeper-assistant pet-groomer veterinary-assistant vet-assistant veterinary-nurse dog-handler k9-officer pet-shop-worker park-warden safari-guide ranch-hand farmhand wildlife-vet animal-control-officer horseback-riding-instructor animal-scientist animal-doctor scientist pet-store-owner vet-nurse beekeeper falconer shepherd horse-trainer jockey park-ranger wildlife-photographer dog-sitter kennel-worker animal-rescuer shelter-worker stable-hand pet-store-worker breeder dog-breeder herder entomologist ornithologist aquarist conservationist ecologist wildlife-rehabilitator animal-behaviorist horse-rider cowboy cowgirl dolphin-trainer
-Name a job where you might need a helmet|firefighter construction-worker builder police-officer/cop soldier football-player miner|pilot astronaut engineer cyclist biker hockey-player baseball-player welder race-car-driver racing-driver motorcyclist skateboarder roofer lumberjack|jockey stunt-double stuntman stunt-performer lineman arborist crane-operator ski-instructor diver deep-sea-diver mountain-guide rock-climber bike-messenger rescue-worker paramedic bomb-disposal-expert ice-hockey-player catcher batter cricket-player cricketer delivery-driver electrician steelworker stunt-driver motocross-rider f1-driver
-Name a job with a live audience|actor actress singer dancer musician comedian performer athlete|magician clown teacher gymnast pianist guitarist drummer dj rapper ballerina model football-player basketball-player streamer|mime puppeteer ventriloquist acrobat trapeze-artist juggler busker conductor opera-singer violinist ice-skater figure-skater wrestler cheerleader auctioneer drag-queen stand-up-comedian stuntman street-performer circus-performer contortionist illusionist orchestra-conductor poet sportscaster youtuber news-anchor mascot
-Name a vehicle that runs on tracks|train subway metro tram|trolley streetcar roller-coaster monorail light-rail locomotive steam-train bullet-train freight-train|funicular cable-car minecart mine-car handcar maglev passenger-train commuter-train high-speed-train sleeper-train trolley-car elevated-train railcar tank bulldozer snowmobile excavator railbike cog-railway rack-railway draisine ghost-train gondola people-mover
-Name a vehicle that can carry 20 or more passengers|bus plane/airplane/aeroplane train boat ship|cruise-ship ferry subway/metro school-bus double-decker-bus coach tram jet helicopter|blimp airship zeppelin submarine yacht catamaran battleship aircraft-carrier hovercraft gondola cable-car trolley streetcar monorail limousine/limo party-bus passenger-jet jumbo-jet bullet-train steamboat sailboat ocean-liner riverboat barge lifeboat troop-transport passenger-ferry
-Name a way to travel that uses your own muscles|walk/walking run/running bike/bicycle/cycling/biking swim/swimming|skateboard/skateboarding scooter jog/jogging roller-skates/roller-skating rowing/rowboat canoe/canoeing kayak/kayaking hike/hiking crawl/crawling|unicycle tricycle wheelchair paddleboard/paddleboarding rollerblades/rollerblading skiing/cross-country-skiing snowshoes/snowshoeing ice-skating skipping hop/hopping pogo-stick longboard pedal-boat handcycle tandem-bike rock-climbing/climbing parkour kick-scooter surfing rafting jumping cartwheel handstand
-Name something with wheels that isn’t a car|bike/bicycle bus truck skateboard scooter train motorcycle|wheelchair roller-skates shopping-cart/cart stroller airplane/plane suitcase van wagon tractor rollerblades tricycle unicycle toy-car ambulance|office-chair chair wheelbarrow lawn-mower vacuum-cleaner/vacuum dishwasher-rack dumpster trash-can ferris-wheel roller-coaster fire-truck trailer go-kart forklift tank excavator skateboard-longboard/longboard golf-cart wheelie-bin luggage dolly hand-truck hospital-bed gurney trolley pram segway hoverboard pizza-cutter wheelie-chair shopping-trolley suitcase-bag cement-mixer race-bike
-Name a food served on a stick|popsicle ice-pop ice-cream hot-dog corn-dog lollipop kebab/kabob|marshmallow candy-apple caramel-apple cake-pop cotton-candy skewer meat chicken chicken-skewer sausage ice-cream-bar|satay chicken-satay yakitori shish-kebab souvlaki fruit-skewer chocolate-banana frozen-banana cheese-stick fondue fish-ball dango tanghulu rock-candy shrimp prawn kofta ice-lolly candyfloss shashlik corn-on-the-cob elote waffle-pop toffee-apple
-Name a food with a filling|sandwich pie taco donut/doughnut burrito dumpling ravioli|samosa croissant calzone burger/hamburger wrap egg-roll spring-roll empanada apple-pie pastry pizza-pocket hot-pocket stuffed-pepper cake|eclair cannoli pierogi gyoza wonton bao bao-bun tortellini manicotti profiterole cream-puff macarons/macaron pop-tart quesadilla enchilada tamale stuffed-mushroom baked-potato jelly-donut piroshki pasty cornish-pasty crepe omelet/omelette cannelloni arancini deviled-egg fortune-cookie mooncake oreo sandwich-cookie beef-wellington pita sushi mochi
-Name a food people dip in a sauce|chips fries/french-fries chicken chicken-nuggets/nuggets bread nachos tortilla-chips|carrots vegetables/veggies celery pizza wings/chicken-wings mozzarella-sticks onion-rings shrimp dumplings sushi crackers pretzels|spring-rolls egg-rolls samosa gyoza wonton potstickers fish-sticks calamari garlic-bread breadsticks apple strawberries churros waffle pancakes broccoli cauliflower cucumber bell-peppers pita pita-chips chicken-tenders fish tacos falafel lobster crab steak artichoke fondue breaded-mushrooms tater-tots potato-wedges
-Name a dish made with rice|fried-rice sushi rice-pudding curry risotto rice-and-beans|biryani paella jambalaya burrito poke-bowl chicken-and-rice rice-bowl onigiri chicken-fried-rice sticky-rice rice-cakes|arancini congee kimbap/gimbap bibimbap nasi-goreng jollof/jollof-rice pilaf/rice-pilaf red-beans-and-rice dolma gumbo kedgeree omurice mango-sticky-rice rice-paper-rolls idli dosa tahdig rice-balls dirty-rice arroz-con-pollo arroz-con-leche bibingka sushi-roll poke chicken-biryani porridge stuffed-peppers
-Name an animal that can stand on two legs|human/person bear kangaroo penguin monkey bird chicken|gorilla chimpanzee/chimp ape meerkat squirrel dog cat rabbit bunny ostrich duck flamingo panda polar-bear grizzly-bear|prairie-dog wallaby emu cassowary parrot owl eagle goose crane rooster turkey raccoon lemur orangutan gibbon groundhog chipmunk marmot rat mouse hamster lizard basilisk dinosaur t-rex red-panda horse elephant sloth-bear pigeon crow kiwi stork peacock swan
-Name an animal that lives both on land and in water|frog turtle crocodile alligator seal duck penguin hippo/hippopotamus|otter sea-lion toad salamander newt walrus beaver crab snake lizard polar-bear terrapin|mudskipper marine-iguana platypus capybara muskrat mink water-vole water-buffalo elephant-seal fur-seal sea-turtle bullfrog caiman gharial water-snake anaconda water-dragon monitor-lizard snapping-turtle fire-bellied-toad sea-otter river-otter mud-crab fiddler-crab hermit-crab goose swan pelican
-Name a bird you might see near water|duck seagull/gull goose swan penguin|pelican heron flamingo stork eagle kingfisher puffin crane|cormorant albatross egret loon sandpiper tern grebe osprey coot mallard ibis plover gull-herring/herring-gull oystercatcher gannet booby frigatebird spoonbill moorhen curlew auk avocet skimmer bald-eagle blue-heron great-blue-heron canada-goose bittern swan-goose pigeon crow raven sparrow robin
-Name an animal with a patterned coat|zebra tiger leopard giraffe cheetah cow dalmatian|jaguar cat dog spotted-hyena/hyena deer panda raccoon fox snow-leopard horse skunk|okapi ocelot serval margay tapir badger red-panda ring-tailed-lemur lynx bobcat fawn calico tabby tabby-cat zebra-duiker aardwolf quoll bengal-cat african-wild-dog painted-dog wild-dog chipmunk antelope pronghorn appaloosa clouded-leopard seal rabbit goat sheep pig
-Name something that has a keyboard or a keypad|phone/mobile-phone/smartphone/cell-phone/iphone computer/pc laptop piano tablet/ipad|calculator atm keyboard door safe lock cash-register typewriter organ remote/remote-control microwave|vending-machine parking-meter ticket-machine pin-pad card-reader card-machine security-system alarm alarm-system intercom entry-system garage-door fax-machine flip-phone landline blackberry musical-keyboard synthesizer/synth harpsichord electric-piano accordion keytar payphone arcade-machine printer elevator treadmill copier photocopier control-panel point-of-sale-terminal checkout kiosk self-checkout answering-machine combination-lock digital-lock doorbell gas-pump keypad-lock padlock gate debit-card-machine
-Name something people tie|shoes rope knot hair tie bow string ribbon|bag balloon belt shoelace scarf necktie shoelaces fishing-line dog boat hammock|apron bandana gift-bag lace fishing-hook corset bandanna lanyard noose wedding-knot belt-loop cherry-stem knot-in-cherry-stem cherry-stalk drawstrings curtains tent trash-bag cable bracelet necklace bandage ponytail friendship-bracelet horse score match game laces swimsuit package gift present bow-tie sail wristband shoelace-knot drawstring net tie-dye-shirt thread blindfold shoelace-string trash sack leash kite
-Name something you can break without touching it|heart promise silence trust law rule record|glass friendship relationship bone spirit streak code secret concentration habit window|curse spell agreement contract world-record news tension ice sound-barrier peace routine dream hope confidence rhythm vow bond connection peace-treaty tie deadlock tradition pattern focus fast speed-limit bank password will illusion chain cycle mood engagement deal barrier
-Name something you can catch that isn’t a ball|cold fish bus train flu butterfly disease|plane flight taxi cab bug virus fever frisbee animal mouse criminal thief person breath fire rain snow|wave ride break attention eye glimpse drift scent hint chill feelings sunlight wind sunset sunrise show concert movie ferry subway tram pokemon crab lobster bird insect spider fly mosquito frog snake boomerang disc keys snowflake raindrop cough joke signal infection culprit suspect word
-Name a sport that uses a net|tennis volleyball soccer football basketball badminton|table-tennis/ping-pong hockey ice-hockey lacrosse water-polo pickleball beach-volleyball|handball field-hockey fishing padel sepak-takraw futsal floorball netball polo ball-hockey roller-hockey spikeball bossaball beach-tennis footvolley badminton-doubles cricket
-Name a place where people tend to whisper|library school church classroom movie-theater/cinema theater/theatre|hospital museum funeral wedding office meeting bedroom hotel exam court/courtroom|monastery temple mosque synagogue cathedral nursery daycare dorm exam-hall waiting-room elevator confessional graveyard cemetery hospital-room opera gallery art-gallery spa meditation-room backstage hiding-spot movie-set nature-reserve safari zoo bird-hide restaurant hallway auditorium concert-hall bathroom closet sleepover train bus airplane
-Name an instrument you play with your mouth|flute trumpet harmonica saxophone/sax recorder clarinet|trombone tuba kazoo whistle french-horn oboe bagpipes horn|bassoon piccolo pan-flute/panpipes didgeridoo cornet bugle sousaphone euphonium ocarina melodica shofar vuvuzela jug jaw-harp bass-clarinet alto-saxophone tenor-saxophone slide-whistle tin-whistle flugelhorn conch bamboo-flute fife english-horn contrabassoon
-Name something you can rent by the hour|car bike/bicycle boat room hotel-room scooter|kayak canoe jet-ski paddleboard tennis-court bowling-lane pool-table parking-space parking-spot studio meeting-room office|rehearsal-room recording-studio photo-studio photography-studio dance-studio conference-room party-room karaoke-room venue sports-hall gym court badminton-court squash-court ice-rink surfboard golf-cart moving-truck truck van limo limousine yacht sailboat motorboat paddle-boat go-kart locker computer workspace desk cab taxi e-bike excavator tools equipment uhaul power-tools trailer bouncy-castle
+Name a job with night shifts|doctor nurse nursing police-officer/cop/police/police-man/police-woman security-guard/security/security-officer driver taxi-driver firefighter/fireman paramedic|bartender waiter chef truck-driver/trucker pilot janitor cleaner baker dj ambulance-driver emt surgeon night-guard bouncer hotel-receptionist receptionist guard|air-traffic-controller 911-operator night-shift-manager flight-controller nurse-practitioner emergency-doctor emergency-room-doctor cabbie shift-supervisor fast-food-worker gas-station-attendant grocery-store-worker gas-station-worker air-traffic-control train-driver delivery-driver uber-driver cab-driver factory-worker warehouse-worker cashier radio-host news-anchor fisherman sailor flight-attendant anesthesiologist vet veterinarian prison-guard postal-worker toll-collector snowplow-driver border-officer sound-engineer musician miner garbage-collector|dispatcher midwife astronomer lighthouse-keeper mortician|night-auditor|tooth-fairy
+Name a job where you work with animals|vet/veterinarian zookeeper dog-walker farmer trainer/animal-trainer|groomer/dog-groomer dog-trainer marine-biologist biologist pet-sitter zoologist rancher vet-tech/veterinary-technician animal-control fisherman|animal-shelter-worker animal-trainer-assistant wildlife-biologist zookeeper-assistant pet-groomer veterinary-assistant vet-assistant veterinary-nurse dog-handler k9-officer pet-shop-worker park-warden safari-guide ranch-hand farmhand wildlife-vet animal-control-officer horseback-riding-instructor animal-scientist animal-doctor scientist pet-store-owner vet-nurse shepherd horse-trainer jockey park-ranger wildlife-photographer dog-sitter kennel-worker animal-rescuer shelter-worker stable-hand pet-store-worker breeder dog-breeder herder conservationist ecologist wildlife-rehabilitator animal-behaviorist horse-rider cowboy cowgirl dolphin-trainer|beekeeper falconer entomologist ornithologist aquarist|farrier
+Name a job where you might need a helmet|firefighter construction-worker builder police-officer/cop soldier football-player miner|pilot astronaut engineer cyclist biker hockey-player baseball-player welder race-car-driver racing-driver motorcyclist skateboarder roofer lumberjack|stuntman stunt-performer ski-instructor diver deep-sea-diver mountain-guide rock-climber bike-messenger rescue-worker paramedic bomb-disposal-expert ice-hockey-player catcher batter cricket-player cricketer delivery-driver electrician steelworker stunt-driver motocross-rider f1-driver|jockey stunt-double lineman crane-operator|arborist
+Name a job with a live audience|actor actress singer dancer musician comedian performer athlete|magician clown teacher gymnast pianist guitarist drummer dj rapper ballerina model football-player basketball-player streamer|puppeteer acrobat trapeze-artist juggler opera-singer violinist ice-skater figure-skater wrestler cheerleader drag-queen stand-up-comedian stuntman street-performer circus-performer illusionist orchestra-conductor poet sportscaster youtuber news-anchor mascot|mime busker conductor auctioneer contortionist|ventriloquist
+Name a vehicle that runs on tracks|train subway metro tram|trolley streetcar roller-coaster monorail light-rail locomotive steam-train bullet-train freight-train|cable-car mine-car passenger-train commuter-train high-speed-train sleeper-train trolley-car elevated-train railcar tank bulldozer snowmobile excavator cog-railway rack-railway ghost-train gondola people-mover|minecart handcar maglev railbike draisine|funicular|dj record-player
+Name a vehicle that can carry 20 or more passengers|bus plane/airplane/aeroplane train boat ship|cruise-ship ferry subway/metro school-bus double-decker-bus coach tram jet helicopter|airship submarine yacht battleship gondola cable-car trolley streetcar monorail limousine/limo party-bus passenger-jet jumbo-jet bullet-train steamboat sailboat ocean-liner riverboat barge troop-transport passenger-ferry|blimp catamaran aircraft-carrier hovercraft lifeboat|zeppelin
+Name a way to travel that uses your own muscles|walk/walking run/running bike/bicycle/cycling/biking swim/swimming|skateboard/skateboarding scooter jog/jogging roller-skates/roller-skating rowing/rowboat canoe/canoeing kayak/kayaking hike/hiking crawl/crawling|tricycle paddleboard/paddleboarding rollerblades/rollerblading skiing/cross-country-skiing ice-skating skipping hop/hopping longboard pedal-boat tandem-bike rock-climbing/climbing kick-scooter surfing rafting jumping cartwheel handstand|unicycle wheelchair snowshoes/snowshoeing pogo-stick parkour|handcycle
+Name something with wheels that isn’t a car|bike/bicycle bus truck skateboard scooter train motorcycle|wheelchair roller-skates shopping-cart/cart stroller airplane/plane suitcase van wagon tractor rollerblades tricycle unicycle toy-car ambulance|chair lawn-mower vacuum-cleaner/vacuum dumpster trash-can ferris-wheel roller-coaster fire-truck trailer go-kart forklift tank excavator skateboard-longboard/longboard golf-cart wheelie-bin luggage dolly hand-truck trolley pram segway hoverboard wheelie-chair shopping-trolley suitcase-bag cement-mixer race-bike|office-chair wheelbarrow dishwasher-rack hospital-bed gurney|pizza-cutter|cheese/wheel-of-cheese
+Name a food served on a stick|popsicle ice-pop ice-cream hot-dog corn-dog lollipop kebab/kabob|marshmallow candy-apple caramel-apple cake-pop cotton-candy skewer meat chicken chicken-skewer sausage ice-cream-bar|satay chicken-satay shish-kebab fruit-skewer chocolate-banana frozen-banana cheese-stick fondue fish-ball shrimp prawn kofta ice-lolly candyfloss corn-on-the-cob elote waffle-pop toffee-apple|yakitori souvlaki dango rock-candy shashlik|tanghulu
+Name a food with a filling|sandwich pie taco donut/doughnut burrito dumpling ravioli|samosa croissant calzone burger/hamburger wrap egg-roll spring-roll empanada apple-pie pastry pizza-pocket hot-pocket stuffed-pepper cake|eclair gyoza wonton bao bao-bun tortellini manicotti cream-puff macarons/macaron pop-tart quesadilla enchilada stuffed-mushroom baked-potato jelly-donut piroshki pasty cornish-pasty crepe omelet/omelette cannelloni deviled-egg fortune-cookie oreo sandwich-cookie beef-wellington pita sushi mochi|cannoli pierogi profiterole tamale mooncake|arancini|tooth
+Name a food people dip in a sauce|chips fries/french-fries chicken chicken-nuggets/nuggets bread nachos tortilla-chips|carrots vegetables/veggies celery pizza wings/chicken-wings mozzarella-sticks onion-rings shrimp dumplings sushi crackers pretzels|spring-rolls egg-rolls samosa wonton potstickers fish-sticks garlic-bread breadsticks apple strawberries churros waffle pancakes broccoli cauliflower cucumber bell-peppers pita pita-chips chicken-tenders fish tacos lobster crab steak breaded-mushrooms tater-tots potato-wedges|gyoza calamari falafel artichoke|fondue
+Name a dish made with rice|fried-rice sushi rice-pudding curry risotto rice-and-beans|biryani paella jambalaya burrito poke-bowl chicken-and-rice rice-bowl onigiri chicken-fried-rice sticky-rice rice-cakes|arancini kimbap/gimbap nasi-goreng pilaf/rice-pilaf red-beans-and-rice dolma gumbo mango-sticky-rice rice-paper-rolls idli dosa rice-balls dirty-rice arroz-con-pollo arroz-con-leche bibingka sushi-roll poke chicken-biryani porridge stuffed-peppers|congee bibimbap jollof/jollof-rice kedgeree omurice|tahdig
+Name an animal that can stand on two legs|human/person bear kangaroo penguin monkey bird chicken|gorilla chimpanzee/chimp ape meerkat squirrel dog cat rabbit bunny ostrich duck flamingo panda polar-bear grizzly-bear|parrot owl eagle goose crane rooster turkey raccoon lemur orangutan groundhog chipmunk marmot rat mouse hamster lizard dinosaur t-rex red-panda horse elephant sloth-bear pigeon crow kiwi stork peacock swan|prairie-dog wallaby emu gibbon basilisk|cassowary
+Name an animal that lives both on land and in water|frog turtle crocodile alligator seal duck penguin hippo/hippopotamus|otter sea-lion toad salamander newt walrus beaver crab snake lizard polar-bear terrapin|water-vole water-buffalo elephant-seal fur-seal sea-turtle bullfrog caiman gharial water-snake anaconda water-dragon monitor-lizard snapping-turtle fire-bellied-toad sea-otter river-otter mud-crab fiddler-crab hermit-crab goose swan pelican|marine-iguana platypus capybara muskrat mink|mudskipper
+Name a bird you might see near water|duck seagull/gull goose swan penguin|pelican heron flamingo stork eagle kingfisher puffin crane|albatross egret sandpiper tern grebe coot mallard ibis plover gull-herring/herring-gull gannet booby frigatebird spoonbill moorhen curlew auk skimmer bald-eagle blue-heron great-blue-heron canada-goose swan-goose pigeon crow raven sparrow robin|cormorant loon osprey oystercatcher bittern|avocet
+Name an animal with a patterned coat|zebra tiger leopard giraffe cheetah cow dalmatian|jaguar cat dog spotted-hyena/hyena deer panda raccoon fox snow-leopard horse skunk|badger red-panda ring-tailed-lemur lynx bobcat fawn calico tabby tabby-cat zebra-duiker quoll bengal-cat african-wild-dog painted-dog wild-dog chipmunk antelope pronghorn appaloosa clouded-leopard seal rabbit goat sheep pig|ocelot serval margay tapir aardwolf|okapi
+Name something that has a keyboard or a keypad|phone/mobile-phone/smartphone/cell-phone/iphone computer/pc laptop piano tablet/ipad|calculator atm keyboard door safe lock cash-register typewriter organ remote/remote-control microwave|ticket-machine pin-pad card-reader card-machine security-system alarm alarm-system intercom entry-system garage-door flip-phone landline blackberry musical-keyboard synthesizer/synth electric-piano accordion keytar payphone arcade-machine printer elevator copier photocopier control-panel point-of-sale-terminal checkout kiosk self-checkout answering-machine combination-lock digital-lock doorbell keypad-lock padlock gate debit-card-machine|vending-machine fax-machine harpsichord treadmill gas-pump|parking-meter
+Name something people tie|shoes rope knot hair tie bow string ribbon|bag balloon belt shoelace scarf necktie shoelaces fishing-line dog boat hammock|bandana gift-bag lace bandanna noose wedding-knot belt-loop knot-in-cherry-stem cherry-stalk drawstrings curtains tent trash-bag cable bracelet necklace bandage ponytail friendship-bracelet horse score match game laces swimsuit package gift present bow-tie sail wristband shoelace-knot drawstring net tie-dye-shirt thread blindfold shoelace-string trash sack leash kite|apron fishing-hook corset lanyard|cherry-stem|marriage
+Name something you can break without touching it|heart promise silence trust law rule record|glass friendship relationship bone spirit streak code secret concentration habit window|agreement contract world-record news tension ice peace routine dream hope confidence rhythm bond connection peace-treaty tie tradition pattern focus speed-limit bank password will illusion chain cycle mood engagement deal barrier|curse spell vow deadlock fast|sound-barrier
+Name something you can catch that isn’t a ball|cold fish bus train flu butterfly disease|plane flight taxi cab bug virus fever frisbee animal mouse criminal thief person breath fire rain snow|ride break attention eye hint feelings sunlight wind sunset sunrise show concert movie ferry subway tram pokemon crab lobster bird insect spider fly mosquito frog snake boomerang disc keys snowflake cough joke signal infection culprit suspect word|wave glimpse scent chill raindrop|drift|hands
+Name a sport that uses a net|tennis volleyball soccer football basketball badminton|table-tennis/ping-pong hockey ice-hockey lacrosse water-polo pickleball beach-volleyball|handball field-hockey futsal netball polo ball-hockey roller-hockey bossaball beach-tennis badminton-doubles cricket|fishing padel floorball spikeball footvolley|sepak-takraw|internet-surfing
+Name a place where people tend to whisper|library school church classroom movie-theater/cinema theater/theatre|hospital museum funeral wedding office meeting bedroom hotel exam court/courtroom|temple mosque synagogue cathedral daycare dorm exam-hall waiting-room elevator graveyard cemetery hospital-room opera gallery art-gallery spa meditation-room hiding-spot movie-set nature-reserve zoo restaurant hallway auditorium concert-hall bathroom closet sleepover train bus airplane|monastery nursery confessional backstage safari|bird-hide
+Name an instrument you play with your mouth|flute trumpet harmonica saxophone/sax recorder clarinet|trombone tuba kazoo whistle french-horn oboe bagpipes horn|bassoon piccolo pan-flute/panpipes cornet bugle sousaphone euphonium vuvuzela jaw-harp bass-clarinet alto-saxophone tenor-saxophone slide-whistle tin-whistle flugelhorn bamboo-flute fife english-horn contrabassoon|didgeridoo melodica shofar jug conch|ocarina
+Name something you can rent by the hour|car bike/bicycle boat room hotel-room scooter|kayak canoe jet-ski paddleboard tennis-court bowling-lane pool-table parking-space parking-spot studio meeting-room office|photo-studio photography-studio conference-room party-room karaoke-room venue sports-hall gym court badminton-court squash-court surfboard golf-cart moving-truck truck van limo limousine yacht sailboat motorboat paddle-boat go-kart computer workspace desk cab taxi e-bike tools equipment uhaul power-tools trailer bouncy-castle|rehearsal-room recording-studio dance-studio locker excavator|ice-rink
+Name a type of suit|business-suit/business tuxedo/tux swim-suit/swimming-suit/bathing-suit two-piece/two-piece-suit three-piece/three-piece-suit|wet-suit space-suit jump-suit pant-suit track-suit dress-suit lounge-suit double-breasted-suit/double-breasted|leisure-suit boiler-suit diving-suit flight-suit dry-suit pinstripe-suit/pinstripe power-suit dinner-suit suit-of-armor/suit-of-armour/armor/armour bodysuit safari-suit morning-suit single-breasted-suit/single-breasted ski-suit race-suit radiation-suit rain-suit speed-suit black-suit navy-suit tailored-suit linen-suit spades hearts clubs diamonds strong-suit|hazmat-suit ghillie-suit seersucker-suit wing-suit bee-suit|zoot-suit|birthday-suit lawsuit
+Name something with a ring|phone telephone bell finger doorbell saturn|planet wedding boxing boxing-ring key keys alarm alarm-clock tree jewelry necklace ear|uranus neptune jupiter coffee-cup mug smoke-alarm trampoline binder notebook gymnastic-rings wrestling bull nose onion basketball-hoop earring cellphone landline hula-hoop halo carabiner target|bathtub circus shower-curtain olympics dartboard|piston|lord-of-the-rings
+Name something with a tongue|mouth person human dog cat shoe snake|cow frog giraffe horse boot sneaker lizard lion tiger baby animal|chameleon blue-whale woodpecker butterfly crocodile alligator parrot penguin gecko iguana ox sheep bear goat fish rabbit|anteater hummingbird bell buckle trailer|wagon|mother-tongue
+Name something with teeth|mouth human person dog cat shark comb|saw zipper lion tiger crocodile alligator wolf snake dinosaur bear|key chainsaw hacksaw fork blade trap mouse-trap beaver walrus piranha dolphin orca rabbit rat mouse bat vampire t-rex elephant horse seal hyena hair-clip|gear cog rake snail|sprocket|law
 `.trim().split('\n').map(line=>{
  const [prompt,...bands]=line.split('|')
  return {prompt,bands:bands.map(group=>group.split(' '))}
@@ -162,16 +216,68 @@ for(const question of bank){
   entry.split('/').map(raw=>({name:raw.replaceAll('-',' '),key:normalize(raw),rank}))))
 }
 function lookup(q,text){
- const key=normalize(text).replace(/^(the|an?)(?=.{3})/,'const view=')
+ const key=normalize(text)
  const plain=normalize(text.trim().replace(/^(a pair of|a piece of|the|an?|my|your|some|the sound of) +/i,''))
  return q.words.find(w=>w.key===key||w.key===plain)||
   q.words.find(w=>singular(w.key)===singular(plain)||w.key+'s'===plain||w.key===plain+'s')
 }
+// Flight report notes follow the prompt order.
+const notesByPrompt=[
+ 'A night auditor closes out the hotel’s books while guests sleep.',
+ 'Farriers trim hooves and fit horseshoes.',
+ 'Arborists often work above ground, pruning branches in a climbing helmet.',
+ 'A ventriloquist makes the audience hear a voice coming from a puppet.',
+ 'A funicular uses a cable to move cars along a steep railway.',
+ 'A Zeppelin has a rigid frame inside its envelope.',
+ 'A handcycle puts the cranks at arm level.',
+ 'That little wheel slices the crust as it rolls.',
+ 'Tanghulu is fruit on a skewer with a crisp shell of hardened sugar.',
+ 'These Sicilian rice balls can hide ragù or melting cheese.',
+ 'With fondue, the dip sits in a pot at the center of the table.',
+ 'Tahdig is the prized golden crust at the bottom of a pot of Persian rice.',
+ 'Cassowaries walk on two legs and have three toes on each foot.',
+ 'Mudskippers are fish that can move across mud on their fins.',
+ 'An avocet sweeps its upturned bill through shallow water.',
+ 'An okapi has zebra-like stripes and a giraffe for a relative.',
+ 'Some parking meters use a keypad to enter a license plate.',
+ 'Some people can tie one in a knot with their tongue.',
+ 'An aircraft breaks it when it passes the speed of sound.',
+ 'Catching someone’s drift means understanding what they mean.',
+ 'Players send the ball over a net with their feet, knees, chest or head.',
+ 'Birdwatchers keep their voices low so the birds stay nearby.',
+ 'An ocarina is a small vessel flute, often made of ceramic.',
+ 'Teams rent blocks of ice time for practice.',
+ 'A zoot suit pairs a long, wide-shouldered jacket with trousers that taper at the ankle.',
+ 'Piston rings seal the gap between a piston and its cylinder.',
+ 'The long bar used to pull and steer a wagon is called a tongue.',
+ 'A sprocket uses its teeth to engage a chain.'
+]
+const tiers=[
+ ['Plankton',10,'#bdc8ed','⬜',[330,392]],
+ ['Schooler',30,'#90ceff','🟦',[392,523]],
+ ['Rare',60,'#7af3cf','🟩',[440,554,659]],
+ ['Deep Cut',85,'#d2a5ff','🟪',[523,659,784,988]],
+ ['One in a Krillion',100,'#ffdf63','🟨',[523,659,784,1046,1318]],
+ ['Too Clever',15,'#ffa4ab','🃏',[659,392,740]]
+].map(([name,score,color,icon,notes])=>({name,score,color,icon,notes}))
+const wildcard={name:'Wildcard',color:'#fdafee',icon:'⭐',notes:[523,784]}
+const missed={name:'No answer',color:'#b889a9',icon:'⬛'}
+const tierFor=r=>r.wild?wildcard:tiers[r.rank]||missed
+document.querySelector('#tiers').innerHTML=tiers.map(t=>`<div style="color:${t.color}"><span>${t.name}</span><span>${t.score} pts</span></div>`).join('')
 const view=document.querySelector('section')
 const day=new Date().toISOString().slice(0,10)
 const key='oddair-v4-'+day
 let state, tick, saved, height=0
-try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+try{
+ saved=JSON.parse(localStorage.getItem(key))
+ // Keep prior flights and earned altitude when upgrading three-tier saves.
+ if(saved&&!saved.version){
+  saved.log.forEach((r,i)=>{
+   if(!r.wild&&r.answer)r.rank=lookup(bank[saved.ids[i]],r.answer)?.rank??r.rank
+  })
+  saved.version=5
+ }
+}catch{}
 function save(){
  if(state.daily){
   saved=state
@@ -218,7 +324,7 @@ function celebrate(n){
 function meter(){
  return '<div class="meter" aria-hidden="true">'+state.ids.map((_,i)=>{
   const r=state.log[i]
-  return '<i class="'+(!r?'':r.rank===2?'gem':r.points?'hit':'miss')+'"></i>'
+  return r?'<i style="background:'+tierFor(r).color+'"></i>':'<i></i>'
  }).join('')+'</div>'
 }
 function home(){
@@ -241,7 +347,7 @@ function start(daily){
  chime(392,523,659)
  // Take the first shuffled prompt from each group of four.
  const mix=ids.filter((id,i)=>ids.findIndex(other=>Math.floor(other/4)===Math.floor(id/4))===i)
- state=daily&&saved?saved:{daily,ids:mix,log:[],boost:-1,end:0}
+ state=daily&&saved?saved:{daily,version:5,ids:mix.slice(0,6),log:[],boost:-1,end:0}
  view.className=''
  height=state.log.reduce((a,r)=>a+r.points,0)
  if(state.log.length===6)finish()
@@ -309,13 +415,14 @@ function submit(answer,wild=false){
  if(!state.end)return
  if(Date.now()>=state.end){answer='';wild=false}
  const rank=lookup(bank[state.ids[i]],answer)?.rank??-1
- const points=(wild?150:[100,250,500][rank]||0)*(state.boost===i?2:1)
+ const points=(wild?150:tiers[rank]?.score*5||0)*(state.boost===i?2:1)
  if(!points)chime(294,220)
  height+=points
  state.log.push({answer,points,rank,wild})
  state.end=0
  save()
- const notes=wild?[523,784]:[[392,523],[440,554,659],[523,659,784,1046]][rank]
+ const tier=tierFor({rank,wild})
+ const notes=tier.notes
  if(!points||reduced.matches){
   if(points)chime(...notes)
   return feedback()
@@ -336,12 +443,14 @@ function submit(answer,wild=false){
  },ms))
  setTimeout(()=>{
   box.classList.add('revealed')
-  box.style.setProperty('--prize',wild?'#fdafee':['#adccff','#86ffe3','#ffdf63'][rank])
-  box.firstChild.textContent=wild?'✧ Wildcard':['✦ Familiar','✦ ✦ Unusual','✦ ✦ ✦ Hidden gem'][rank]
+  box.style.setProperty('--prize',tier.color)
+  box.classList.toggle('clever',rank===5)
+  box.firstChild.textContent=tier.name
   box.lastChild.hidden=false
   box.lastChild.textContent='+'+points+' m'
   chime(...notes)
-  if(rank===2)celebrate(26)
+  if(rank===4)celebrate(52)
+  else if(rank===3||rank===5)celebrate(16)
  },reveal)
  setTimeout(()=>{
   lift=null
@@ -351,30 +460,46 @@ function submit(answer,wild=false){
 }
 function feedback(){
  const i=state.log.length-1,r=state.log[i]
- const gem=bank[state.ids[i]].bands[2].map(x=>x.split('/')[0].replaceAll('-',' ')).find(x=>normalize(x)!==normalize(r.answer))
+ const tier=tierFor(r)
  view.innerHTML=`<small>${height} m · Round ${i+1}</small>${meter()}<h2 id="result"></h2>
- <p>${r.wild?'Wildcard':['Familiar','Unusual','Hidden gem'][r.rank]||(r.answer?'Outside the answer list':'No answer')} ${state.boost===i?'×2':''} <strong class="award">+${r.points} m</strong></p>
- <p>One top answer was <strong>${gem}</strong>.</p>
+ <p style="color:${tier.color}">${tier.name} · ${r.points/5} pts${state.boost===i?' (×2)':''}<strong class="award" style="color:inherit">+${r.points} m</strong></p>
+ ${r.rank===5?'<p>We walked right into that one.</p>':''}
  <button onclick="round()">${i===5?'Flight report':'Next round'} →</button>`
  document.querySelector('#result').textContent=r.answer||'Drifting…'
 }
 function finish(){
+ if(state.log.length!==6)return
  if(height){celebrate(68);chime(392,523,659,784,1046)}
  view.innerHTML=`<small>${state.daily?'Daily':'Practice'} flight complete</small>${meter()}<h2>${height.toLocaleString()} m</h2>
- <div id="list"></div><button id="share">Copy score</button>
+ <strong>${height/5} points</strong><p>Tap a round to reveal the top answer and see the other tiers.</p><div id="list"></div><button id="share">Copy score</button>
  <button class="secondary" onclick="start(false)">Practice again</button>
  <button class="secondary" onclick="home()">Home</button>`
  state.log.forEach((r,i)=>{
-  const line=document.createElement('div')
-  line.className='row'
+  const line=document.createElement('details')
+  const q=bank[state.ids[i]],tier=tierFor(r)
   line.style.animationDelay=i*65+'ms'
-  line.innerHTML='<span></span><strong>+'+r.points+'m</strong>'
-  line.firstChild.textContent=(i===state.boost?'✦ ':'')+(r.answer||'—')
+  line.innerHTML=`<summary><span>${i+1}. ${q.prompt}</span><b></b><strong style="color:${tier.color}">${tier.name} · ${r.points/5}</strong></summary><article></article>`
+  line.querySelector('b').textContent=(i===state.boost?'×2 ':'')+(r.answer||'—')
+  const article=line.querySelector('article')
+  for(const rank of [4,3,2,1,5,0]){
+   if(!q.bands[rank])continue
+   const t=tiers[rank],label=document.createElement('small'),examples=document.createElement('p')
+   label.style.color=t.color
+   label.textContent=t.name+' · '+t.score+' pts'
+   examples.textContent=q.bands[rank].map(entry=>entry.split('/')[0].replaceAll('-',' ')).join(' · ')
+   article.append(label,examples)
+   if(rank===4){
+    const note=document.createElement('p')
+    note.style.color='#d1c6e8'
+    note.textContent=notesByPrompt[state.ids[i]]
+    article.append(note)
+   }
+  }
   document.querySelector('#list').append(line)
  })
  const share=document.querySelector('#share')
  share.onclick=async()=>{
-  const text='Odd Air · '+(state.daily?day:'Practice')+' · '+height+' m\n'+state.log.map(r=>r.wild?'🃏':['⬛','🟦','🟪','🟨'][r.rank+1]).join('')
+  const text='Odd Air · '+(state.daily?day:'Practice')+' · '+height+' m\n'+state.log.map(r=>tierFor(r).icon).join('')
   try{await navigator.clipboard.writeText(text);share.textContent='Copied!'}catch{prompt('Copy your score',text)}
  }
 }
@@ -487,9 +612,10 @@ function draw(now){
   rect(x,y,1,1,'#fff5a4')
  }
  ctx.globalAlpha=1
- const compact=w<255
- const anchorX=(compact?(h<235?w*.16:w/2):w*.17)+Math.sin(t*.85)*3
- const anchorY=(compact?(h<235?h*.48:Math.max(43,h*.19-climb*9)):h*(.49-climb*.26))+Math.sin(t*1.55)*2.6-8*Math.sin(fire*Math.PI)
+ const compact=w<255&&h>w
+ const wideHome=h<165&&w>=200&&view.classList.contains('home')
+ const anchorX=wideHome?Math.max(19,w*.085):(compact?(h<235?w*.16:w/2):w*.17)+Math.sin(t*.85)*3
+ const anchorY=wideHome?h*.65:(compact?(h<235?h*.48:Math.max(43,h*.19-climb*9)):h*(.49-climb*.26))+Math.sin(t*1.55)*2.6-8*Math.sin(fire*Math.PI)
  ctx.save()
  const bx=anchorX+(w/2-anchorX)*focus
  const by=anchorY+(h*.31-anchorY)*focus+suspense*h*.037-9*Math.sin(flight*Math.PI)
@@ -497,7 +623,7 @@ function draw(now){
   // Dim the valley and draw a contracting halo, then radiate sparks.
   const pulse=Math.max(0,Math.min(1,(elapsed-lift.reveal)/850))
   rect(0,0,w,h,'rgba(13,8,50,'+(.38*focus+.32*suspense)+')')
-  const accent=['#b4daff','#b4daff','#79f6e7','#ffe778'][lift.rank+1]
+  const accent=tiers[lift.rank]?.color||wildcard.color
   const radius=Math.min(w*.32,h*.23)
   ctx.globalAlpha=focus
   for(let j=0;j<48;j++){
